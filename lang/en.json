@@ -70,6 +70,19 @@
         "Name": "Targets per area spell",
         "Hinweis": "How many enemies an area spell (Fireball etc.) hits at most in the simulation. Without a map this is an estimate."
       }
+    },
+    "TpUebernehmen": "Apply HP",
+    "TpUebernehmenHinweis": "Sets the HP of the enemies in this combat to the chosen multiplier (×1 restores the original HP).",
+    "TpUebernehmenFrage": "Set the HP of {anzahl} enemies to ×{faktor} of their original HP? ×1 restores the original.",
+    "TpVerknuepft": "Warning: {namen} are linked to an actor. The change then applies to the actor itself, not only to this token.",
+    "TpUebernommen": "HP of {anzahl} enemies set to ×{faktor}.",
+    "SeiteHinweis": "Side: {seite} ({quelle}). Click to cycle: automatic → party → enemies.",
+    "Seite": {
+      "gruppe": "party",
+      "gegner": "enemies",
+      "neutral": "not taking part",
+      "gewaehlt": "chosen",
+      "automatisch": "automatic by disposition"
     }
   }
 }

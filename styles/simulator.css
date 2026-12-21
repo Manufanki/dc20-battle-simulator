@@ -1,5 +1,9 @@
 .dc20bs-berechnen { flex: 0 0 auto; margin: 4px 0; width: 100%; }
 .combatant .dc20bs-dd { flex: 0 0 20px; text-align: center; opacity: 0.5; }
+.combatant .dc20bs-seite { flex: 0 0 20px; text-align: center; opacity: 0.5; }
+.combatant .dc20bs-seite.gewaehlt { opacity: 1; }
+.combatant .dc20bs-seite.gruppe { color: #2f80c0; }
+.combatant .dc20bs-seite.gegner { color: #c0392b; }
 .combatant .dc20bs-dd.aktiv { opacity: 1; color: var(--color-level-error, #c0392b); }
 
 .dc20bs .dc20bs-inhalt { display: flex; flex-direction: column; gap: 8px; }

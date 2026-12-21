@@ -70,6 +70,19 @@
         "Name": "Ziele je Flächenzauber",
         "Hinweis": "Wie viele Gegner ein Flächenzauber (Feuerball usw.) in der Simulation höchstens trifft. Ohne Karte ist das eine Schätzung."
       }
+    },
+    "TpUebernehmen": "TP übernehmen",
+    "TpUebernehmenHinweis": "Setzt die TP der Gegner in diesem Kampf auf den gewählten Faktor (×1 stellt die ursprünglichen TP wieder her).",
+    "TpUebernehmenFrage": "TP von {anzahl} Gegnern auf ×{faktor} der ursprünglichen TP setzen? Mit ×1 stellst du das Original wieder her.",
+    "TpVerknuepft": "Achtung: {namen} sind mit einem Akteur verknüpft. Die Änderung gilt dann für den Akteur selbst, nicht nur für diesen Token.",
+    "TpUebernommen": "TP von {anzahl} Gegnern auf ×{faktor} gesetzt.",
+    "SeiteHinweis": "Seite: {seite} ({quelle}). Klicken wechselt: automatisch → Gruppe → Gegner.",
+    "Seite": {
+      "gruppe": "Gruppe",
+      "gegner": "Gegner",
+      "neutral": "nimmt nicht teil",
+      "gewaehlt": "gewählt",
+      "automatisch": "automatisch nach Disposition"
     }
   }
 }

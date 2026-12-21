@@ -41,6 +41,7 @@
   <div class="dc20bs-regler">
     <label>{{localize "DC20BS.TpFaktor"}} <select name="tpFaktor">{{selectOptions faktoren selected=tpFaktorText}}</select></label>
     <button type="button" data-action="neu"><i class="fa-solid fa-rotate"></i> {{localize "DC20BS.Berechnen"}}</button>
+    <button type="button" data-action="tpUebernehmen" data-tooltip="{{localize "DC20BS.TpUebernehmenHinweis"}}"><i class="fa-solid fa-heart-circle-plus"></i> {{localize "DC20BS.TpUebernehmen"}}</button>
   </div>
 
   {{#if uebersprungen.length}}

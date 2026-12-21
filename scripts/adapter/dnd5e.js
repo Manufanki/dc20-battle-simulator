@@ -136,8 +136,7 @@ export function profilAusAkteur(actor, rahmen) {
     id: rahmen.id,
     name: actor.name,
     seite: rahmen.seite,
-    tp: Number(sys.attributes?.hp?.max) || 1,
-    tpStart: Number(sys.attributes?.hp?.value) || Number(sys.attributes?.hp?.max) || 1,
+    ...trefferpunkte(actor),
     rk: Number(sys.attributes?.ac?.value) || 10,
     ini: Number(sys.attributes?.init?.total ?? sys.attributes?.init?.mod) || 0,
     apMax: rahmen.apMax,
@@ -154,6 +153,19 @@ export function profilAusAkteur(actor, rahmen) {
     heilung,
     bild: actor.img
   };
+}
+
+/**
+ * TP für die Simulation. Wurden die TP mit „TP übernehmen“ skaliert, zählt das Original,
+ * damit der Faktor nicht doppelt wirkt. Aktuelle TP behalten ihren Anteil am Maximum.
+ */
+export function trefferpunkte(actor) {
+  const hp = actor.system?.attributes?.hp ?? {};
+  const max = Number(hp.max) || 1;
+  const wert = Number.isFinite(Number(hp.value)) ? Number(hp.value) : max;
+  const original = actor.getFlag?.(MODULE_ID, "tpOriginal");
+  if (!original?.max) return { tp: max, tpStart: Math.max(0, wert) || max };
+  return { tp: original.max, tpStart: Math.max(1, Math.round((wert / max) * original.max)) };
 }
 
 /** Death's Door für NSCs nur mit Markierung (Manuel, 2026-12-21). Spielercharaktere immer. */

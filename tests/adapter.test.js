@@ -75,3 +75,23 @@ test("Verlaufsdiagramm ist ein SVG mit beiden Seiten", () => {
   assert.match(svg, /dc20bs-linie gegner/);
   assert.doesNotMatch(svg, /NaN/);
 });
+
+test("Skalierte TP: Simulation rechnet mit dem Original", async () => {
+  const { trefferpunkte } = await import("../scripts/adapter/dnd5e.js");
+  const ohne = { system: { attributes: { hp: { max: 20, value: 10 } } }, getFlag: () => undefined };
+  assert.deepEqual(trefferpunkte(ohne), { tp: 20, tpStart: 10 });
+  const skaliert = { system: { attributes: { hp: { max: 30, value: 15 } } }, getFlag: () => ({ max: 20, value: 20 }) };
+  assert.deepEqual(trefferpunkte(skaliert), { tp: 20, tpStart: 10 });
+});
+
+test("Seite: Wahl im Kampf-Tab schlägt die Disposition", async () => {
+  globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIENDLY: 1, NEUTRAL: 0, HOSTILE: -1 } };
+  const { seiteFuer } = await import("../scripts/adapter/kampf.js");
+  const c = (flag, disposition, actor = { type: "npc" }) => ({ getFlag: () => flag, token: { disposition }, actor });
+  assert.equal(seiteFuer(c(undefined, -1)), "gegner");
+  assert.equal(seiteFuer(c(undefined, 1)), "gruppe");
+  assert.equal(seiteFuer(c(undefined, 0)), null);
+  assert.equal(seiteFuer(c("gruppe", -1)), "gruppe");
+  assert.equal(seiteFuer(c("gegner", 1)), "gegner");
+  assert.equal(seiteFuer(c(undefined, -1, { type: "character" })), "gruppe");
+});

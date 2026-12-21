@@ -3,6 +3,10 @@
  */
 import { MODULE_ID, hatDeathsDoor } from "../adapter/dnd5e.js";
 import { ErgebnisFenster } from "./ergebnis.js";
+import { seiteFuer } from "../adapter/kampf.js";
+
+const SEITEN = [undefined, "gruppe", "gegner"];
+const SYMBOL = { gruppe: "fa-shield-halved", gegner: "fa-dragon", null: "fa-circle-minus" };
 
 const BLOCKIERT = ["click", "dblclick", "pointerdown", "mousedown", "contextmenu"];
 
@@ -29,7 +33,29 @@ export function erweitereKampfTab(app, html) {
     const c = combat.combatants.get(zeile.dataset.combatantId);
     const actor = c?.actor;
     zeile.querySelector(".dc20bs-dd")?.remove();
+    zeile.querySelector(".dc20bs-seite")?.remove();
     if (!actor || actor.type === "character") continue;
+
+    // Seitenschalter: automatisch (Disposition) → Gruppe → Gegner → automatisch
+    const wahl = c.getFlag(MODULE_ID, "seite");
+    const seite = seiteFuer(c);
+    const seitenKnopf = document.createElement("a");
+    seitenKnopf.className = `dc20bs-seite ${seite ?? "neutral"}${wahl ? " gewaehlt" : ""}`;
+    seitenKnopf.innerHTML = `<i class="fa-solid ${SYMBOL[seite ?? null]}"></i>`;
+    seitenKnopf.title = game.i18n.format("DC20BS.SeiteHinweis", {
+      seite: game.i18n.localize(`DC20BS.Seite.${seite ?? "neutral"}`),
+      quelle: game.i18n.localize(wahl ? "DC20BS.Seite.gewaehlt" : "DC20BS.Seite.automatisch")
+    });
+    for (const typ of BLOCKIERT) seitenKnopf.addEventListener(typ, event => event.stopPropagation());
+    seitenKnopf.addEventListener("click", async event => {
+      event.preventDefault();
+      const naechste = SEITEN.at((SEITEN.indexOf(wahl) + 1) % SEITEN.length);
+      if (naechste) await c.setFlag(MODULE_ID, "seite", naechste);
+      else await c.unsetFlag(MODULE_ID, "seite");
+      ui.combat?.render();
+    });
+    zeile.append(seitenKnopf);
+
     const an = hatDeathsDoor(actor);
     const schalter = document.createElement("a");
     schalter.className = `dc20bs-dd${an ? " aktiv" : ""}`;

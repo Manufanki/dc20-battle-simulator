@@ -32,7 +32,13 @@ export function kostenAusEinstellungen() {
   };
 }
 
-function seiteFuer(combatant) {
+/**
+ * Seite eines Kampfteilnehmers: zuerst die Wahl im Kampf-Tab (Flag `seite` am Kampfteilnehmer),
+ * dann Spielercharakter, dann Token-Disposition. Neutrale ohne Wahl nehmen nicht teil.
+ */
+export function seiteFuer(combatant) {
+  const wahl = combatant.getFlag?.("dc20-battle-simulator", "seite");
+  if (wahl === "gruppe" || wahl === "gegner") return wahl;
   const actor = combatant.actor;
   if (actor?.hasPlayerOwner || actor?.type === "character") return "gruppe";
   const disposition = combatant.token?.disposition ?? actor?.prototypeToken?.disposition;

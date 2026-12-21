@@ -16,9 +16,14 @@ Arbeitet zusammen mit:
    feindliche Tokens die Gegner, neutrale bleiben außen vor.
 3. AP je Kampfteilnehmer über dc20-action-points einstellen.
 4. Bei NSCs mit dem Totenkopf-Schalter Death's Door einschalten (Herz = an). Spielercharaktere haben es immer.
+   Mit dem Seitenschalter daneben legst du fest, auf welcher Seite ein NSC kämpft
+   (automatisch nach Disposition → Gruppe → Gegner), unabhängig von der Token-Disposition.
 5. Im Kampf-Tab auf **Berechnen** drücken. Das Ergebnisfenster zeigt Einstufung, Siegchance, Runden,
    Death's-Door- und Todesrisiko, den TP-Verlauf je Seite, Werte je Kreatur und einen Beispielkampf.
    Nach jeder Änderung (AP, Teilnehmer, Regler Monster-TP) erneut drücken.
+6. **TP übernehmen** setzt die TP der Gegner in diesem Kampf auf den gewählten Faktor (nach Rückfrage).
+   Das Original bleibt gespeichert; ×1 stellt es wieder her. Bei verknüpften Akteuren ändert sich der Akteur selbst.
+   Die Simulation rechnet immer vom Original aus, der Faktor wirkt also nie doppelt.
 
 Gelesen werden TP (Maximum und aktuell), RK, Initiative, Rettungswürfe, Zauberplätze, Waffen-Angriffe,
 Zaubertricks und Zauber (Angriff oder Rettungswurf, Fläche), Heilzauber und Heiltränke, *Schild*,

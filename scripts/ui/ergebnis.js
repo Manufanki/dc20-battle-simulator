@@ -13,13 +13,30 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const prozent = v => `${Math.round(v * 100)} %`;
 const zahl = v => (Math.round(v * 10) / 10).toLocaleString("de-DE");
 
+/** Skaliert TP eines Akteurs; das Original bleibt als Flag gespeichert, ×1 stellt es wieder her. */
+export async function skaliereTp(actor, faktor) {
+  const hp = actor.system?.attributes?.hp ?? {};
+  const original = actor.getFlag(MODULE_ID, "tpOriginal") ?? { max: Number(hp.max) || 1, value: Number(hp.value) || 0 };
+  const anteil = (Number(hp.value) || 0) / (Number(hp.max) || 1);
+  if (faktor === 1) {
+    await actor.update({ "system.attributes.hp.max": original.max, "system.attributes.hp.value": Math.round(original.max * anteil) });
+    return actor.unsetFlag(MODULE_ID, "tpOriginal");
+  }
+  const neuMax = Math.max(1, Math.round(original.max * faktor));
+  return actor.update({
+    "system.attributes.hp.max": neuMax,
+    "system.attributes.hp.value": Math.round(neuMax * anteil),
+    [`flags.${MODULE_ID}.tpOriginal`]: original
+  });
+}
+
 export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "dc20bs-ergebnis",
     classes: ["dc20bs"],
     window: { title: "DC20BS.Titel", resizable: true },
     position: { width: 640, height: 720 },
-    actions: { neu: ErgebnisFenster.#neu }
+    actions: { neu: ErgebnisFenster.#neu, tpUebernehmen: ErgebnisFenster.#tpUebernehmen }
   };
 
   static PARTS = { inhalt: { template: `modules/${MODULE_ID}/templates/ergebnis.hbs`, scrollable: [""] } };
@@ -62,6 +79,24 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     const regler = this.element.querySelector("select[name=tpFaktor]");
     this.tpFaktor = Number(regler?.value) || 1;
     await this.berechne();
+  }
+
+  /** Multipliziert die TP der Gegner in diesem Kampf mit dem gewählten Faktor (×1 stellt das Original wieder her). */
+  static async #tpUebernehmen() {
+    const regler = this.element.querySelector("select[name=tpFaktor]");
+    const faktor = Number(regler?.value) || 1;
+    const gegner = (this.profile ?? []).filter(p => p.seite === "gegner")
+      .map(p => this.combat?.combatants.get(p.id)).filter(c => c?.actor);
+    if (!gegner.length) return;
+    const verknuepft = gegner.filter(c => c.token?.actorLink).map(c => c.name);
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: game.i18n.localize("DC20BS.TpUebernehmen") },
+      content: `<p>${game.i18n.format("DC20BS.TpUebernehmenFrage", { anzahl: gegner.length, faktor: faktor.toLocaleString("de-DE") })}</p>` +
+        (verknuepft.length ? `<p class="dc20bs-warnung">${game.i18n.format("DC20BS.TpVerknuepft", { namen: verknuepft.join(", ") })}</p>` : "")
+    });
+    if (!ok) return;
+    for (const c of gegner) await skaliereTp(c.actor, faktor);
+    ui.notifications.info(game.i18n.format("DC20BS.TpUebernommen", { anzahl: gegner.length, faktor: faktor.toLocaleString("de-DE") }));
   }
 
   async _prepareContext() {
