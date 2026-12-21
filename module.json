@@ -1,0 +1,19 @@
+{
+  "id": "dc20-battle-simulator",
+  "title": "DC20 Battle Simulator",
+  "description": "Simuliert eine Begegnung aus dem Kampf-Tab nach DC20-Hausregeln (AP, Multiple Check Penalty, Treffergrade, statischer Schaden, Death's Door) und zeigt Runde für Runde, wie der Kampf verläuft.",
+  "version": "0.1.0",
+  "url": "https://github.com/Manufanki/dc20-battle-simulator",
+  "compatibility": { "minimum": "13", "verified": "13" },
+  "authors": [{ "name": "Manufanki", "url": "https://github.com/Manufanki" }],
+  "relationships": {
+    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "5.0.0" } }],
+    "requires": [{ "id": "dc20-action-points", "type": "module", "reason": "AP je Kampfteilnehmer und AP-Kosten." }],
+    "recommends": [{ "id": "dc20-combat-system", "type": "module", "reason": "Gleiche Treffergrade und gleicher statischer Schaden am Tisch und in der Simulation." }]
+  },
+  "esmodules": ["scripts/main.js"],
+  "languages": [
+    { "lang": "de", "name": "Deutsch", "path": "lang/de.json" },
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
+  ]
+}
