@@ -33,7 +33,7 @@ export function chanceMisslingt(sg, bonus = 0) {
 
 /**
  * Rettungswurf-Zauber gegen ein Ziel.
- * Annahme (offen, Manuel fragen): Schaden nach 5e-Durchschnitt, halb bei Erfolg, wenn `halbBeiErfolg`.
+ * Manuel (2026-12-21): Schaden nach 5e-Durchschnitt, halb bei Erfolg, wenn `halbBeiErfolg`.
  */
 export function erwarteterRettungsSchaden(zauber, rettungsBonus) {
   const p = chanceMisslingt(zauber.sg, rettungsBonus);

@@ -25,6 +25,7 @@ import { AP_ABZUG, TODES_ERSCHOEPFUNG, deathSave, erschoepfungDurchTreffer } fro
  * @property {Object<string,number>} [rettung]  Rettungswurf-Boni ({str, dex, con, int, wis, cha})
  * @property {Object<string,number>} [plaetze]  freie Zauberplätze je Grad ({1: 4, 2: 2})
  * @property {boolean} [schild]     kann *Schild* als Reaktion wirken
+ * @property {number} [initiativen=1] Züge je Runde (weitere Initiativen aus dc20-action-points); die AP der Runde werden aufgeteilt
  * @property {Array<{name:string, bonus:number, wuerfelMax:number, flach:number}>} [angriffe]
  * @property {Array<{name:string, bonus?:number, seiten:number, flach?:number, art?:"angriff"|"rettung", sg?:number, rettung?:string, halbBeiErfolg?:boolean, ziele?:number}>} [zaubertricks]
  * @property {Array<{name:string, grad:number, ap:number, art:"angriff"|"rettung", bonus?:number, wuerfelMax:number, durchschnitt:number, flach:number, sg?:number, rettung?:string, halbBeiErfolg?:boolean, ziele?:number}>} [zauber]
@@ -201,8 +202,10 @@ function zug(k, alle, runde, zufall, optionen, protokoll) {
   k.schildAktiv = false;
   k.ausweichen = false;
   if (!kaempft(k)) return;
+  const ersterZug = k.letzteRunde !== runde;
+  k.letzteRunde = runde;
 
-  if (k.zustand === "deathsDoor") {
+  if (ersterZug && k.zustand === "deathsDoor") {
     const w = wuerfle(zufall, 20);
     const e = deathSave(w);
     if (e.erschoepfung) erschoepfe(k, e.erschoepfung);
@@ -212,11 +215,20 @@ function zug(k, alle, runde, zufall, optionen, protokoll) {
     protokoll?.push({ runde, wer: k.profil.name, ereignis: "deathSave", w20: w });
   }
 
-  const apMax = k.profil.apMax ?? 4;
-  let ap = (k.zustand === "deathsDoor" ? Math.max(0, apMax - AP_ABZUG) : apMax) - k.geliehen;
-  k.geliehen = 0;
-  if (optionen.bewegenInRunde1 && runde === 1 && (k.profil.nahkampf ?? true)) ap -= optionen.kosten.bewegen;
+  // AP der Runde: bei weiteren Initiativen auf die Züge aufgeteilt (gemeinsamer Pool wie in dc20-action-points)
+  if (ersterZug) {
+    const apMax = k.profil.apMax ?? 4;
+    k.apPool = (k.zustand === "deathsDoor" ? Math.max(0, apMax - AP_ABZUG) : apMax) - k.geliehen;
+    k.geliehen = 0;
+    k.zuegeOffen = Math.max(1, k.profil.initiativen ?? 1);
+    if (optionen.bewegenInRunde1 && runde === 1 && (k.profil.nahkampf ?? true)) k.apPool -= optionen.kosten.bewegen;
+  }
+  if (k.zustand === "deathsDoor") k.apPool = Math.min(k.apPool, Math.max(0, (k.profil.apMax ?? 4) - AP_ABZUG));
+  const anteil = Math.ceil(Math.max(0, k.apPool) / Math.max(1, k.zuegeOffen));
+  k.zuegeOffen = Math.max(1, k.zuegeOffen - 1);
+  let ap = anteil;
   if (ap <= 0) return;
+  k.apPool -= anteil;
 
   ap -= heile(k, alle, ap, optionen, protokoll, runde);
   if (ap <= 0 || !k.angriffe.length) return;
@@ -263,6 +275,7 @@ export function simuliereKampf(profile, opt = {}, zufall = erzeugeZufall(opt.see
   const optionen = { ...STANDARD_OPTIONEN, ...opt, kosten: { ...STANDARD_KOSTEN, ...(opt.kosten ?? {}) } };
   const alle = profile.map(p => erzeugeKaempfer(p, optionen));
   const reihenfolge = alle
+    .flatMap(k => Array.from({ length: Math.max(1, k.profil.initiativen ?? 1) }, () => k))
     .map(k => ({ k, ini: wuerfle(zufall, 20) + (k.profil.ini ?? 0) + zufall() * 0.01 }))
     .sort((a, b) => b.ini - a.ini)
     .map(x => x.k);

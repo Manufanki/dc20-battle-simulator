@@ -96,3 +96,17 @@ test("Übrige AP gehen ins Ausweichen", () => {
   const k = simuliereKampf([teuer, ziel], { maxRunden: 1, kosten: { angriff: 3, vorteil: 2 } }, erzeugeZufall(2), true);
   assert.ok(k.protokoll.some(z => z.ereignis === "weichtAus" && z.wer === "Armbrust"));
 });
+
+test("Weitere Initiativen teilen die AP der Runde", () => {
+  const boss = { id: "b", name: "Boss", seite: "gegner", tp: 1000, rk: 15, apMax: 4, initiativen: 2, nahkampf: false,
+    angriffe: [{ name: "Klaue", bonus: 6, wuerfelMax: 8, flach: 4 }] };
+  const held = { id: "h", name: "Held", seite: "gruppe", tp: 100000, rk: 15, angriffe: [] };
+  const k = simuliereKampf([boss, held], { maxRunden: 3 }, erzeugeZufall(4), true);
+  for (const r of [1, 2, 3]) {
+    const angriffe = k.protokoll.filter(z => z.runde === r && z.wer === "Boss" && z.w20).length;
+    assert.ok(angriffe >= 2 && angriffe <= 4, `Runde ${r}: ${angriffe} Angriffe`);
+  }
+  // zwei Züge je Runde, je 2 AP
+  const zuege = new Set(k.protokoll.filter(z => z.wer === "Boss").map(z => z.runde)).size;
+  assert.equal(zuege, 3);
+});

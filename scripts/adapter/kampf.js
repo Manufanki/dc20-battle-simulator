@@ -48,15 +48,21 @@ function seiteFuer(combatant) {
 export function begegnungAusKampf(combat) {
   const profile = [];
   const uebersprungen = [];
+  const weitere = new Map();
+  for (const c of combat?.combatants ?? []) {
+    const quelle = c.getFlag?.(AP_MODUL, "linkedTo");
+    if (quelle) weitere.set(quelle, (weitere.get(quelle) ?? 0) + 1);
+  }
   for (const c of combat?.combatants ?? []) {
     if (!c.actor) { uebersprungen.push({ name: c.name, grund: "kein Akteur" }); continue; }
-    if (c.getFlag?.(AP_MODUL, "linkedTo")) { uebersprungen.push({ name: c.name, grund: "weitere Initiative (folgt später)" }); continue; }
+    if (c.getFlag?.(AP_MODUL, "linkedTo")) continue; // weitere Initiative: zählt beim ursprünglichen Kampfteilnehmer
     if (c.defeated) { uebersprungen.push({ name: c.name, grund: "besiegt" }); continue; }
     const seite = seiteFuer(c);
     if (!seite) { uebersprungen.push({ name: c.name, grund: "neutral" }); continue; }
     const profil = profilAusAkteur(c.actor, { id: c.id, seite, apMax: apMaxFuer(c), deathsDoor: hatDeathsDoor(c.actor),
       flaechenZiele: einstellung("dc20-battle-simulator", "flaechenZiele", 2) });
     profil.name = c.name || profil.name;
+    profil.initiativen = 1 + (weitere.get(c.id) ?? 0);
     if (!profil.angriffe.length && !profil.zaubertricks.length && !profil.zauber.length && !profil.heilung.length) uebersprungen.push({ name: profil.name, grund: "keine Angriffe erkannt (nimmt nur Schaden)" });
     profile.push(profil);
   }
