@@ -15,6 +15,12 @@ Hooks.once("init", () => {
     choices: { maximal: "DC20BS.Einstellung.Krit.Maximal", taktisch: "DC20BS.Einstellung.Krit.Taktisch" },
     default: "maximal"
   });
+  game.settings.register(MODULE_ID, "flaechenZiele", {
+    name: "DC20BS.Einstellung.Flaeche.Name",
+    hint: "DC20BS.Einstellung.Flaeche.Hinweis",
+    scope: "world", config: true, type: Number,
+    range: { min: 1, max: 8, step: 1 }, default: 2
+  });
   foundry.applications.handlebars.loadTemplates([`modules/${MODULE_ID}/templates/ergebnis.hbs`]);
   console.log(`${MODULE_ID} | Initialized`);
 });

@@ -79,7 +79,7 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       rk: p.rk,
       frei: p.freieAngriffe,
       deathsDoor: p.deathsDoor,
-      angriffe: [...p.angriffe.map(a => a.name), ...p.zaubertricks.map(z => z.name)].join(", ") || "–",
+      angriffe: [...p.angriffe, ...p.zaubertricks, ...(p.zauber ?? []), ...(p.heilung ?? [])].map(a => a.name).join(", ") || "–",
       schadenJeRunde: zahl(letzte.kaempfer[i].schaden / Math.max(1, e.runden.median)),
       tpEnde: zahl(letzte.kaempfer[i].tp),
       dd: prozent(e.verlauf.reduce((m, r) => Math.max(m, r.kaempfer[i].deathsDoor), 0)),
@@ -97,7 +97,11 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       diagramm: verlaufSvg(e.verlauf),
       gruppe: kaempfer.filter(k => k.seite === "gruppe"),
       gegner: kaempfer.filter(k => k.seite === "gegner"),
-      beispiel: (e.beispiel ?? []).map(z => z.ereignis
+      beispiel: (e.beispiel ?? []).map(z => z.ereignis === "heilt"
+        ? `R${z.runde}: ${z.wer} → ${z.ziel}, ${z.angriff}: ${game.i18n.localize("DC20BS.Ereignis.heilt")} ${z.menge} TP`
+        : z.ereignis === "weichtAus"
+        ? `R${z.runde}: ${z.wer} – ${game.i18n.localize("DC20BS.Ereignis.weichtAus")}`
+        : z.ereignis
         ? `R${z.runde}: ${z.wer} – ${game.i18n.localize(`DC20BS.Ereignis.${z.ereignis}`)} (W20 ${z.w20})`
         : `R${z.runde}: ${z.wer} → ${z.ziel}, ${z.angriff}${z.vorteil ? ` (${z.vorteil > 0 ? "+" : ""}${z.vorteil})` : ""}: ` +
           `W20 ${z.w20}, ${game.i18n.localize(`DC20BS.Grad.${z.grad}`)}${z.schaden ? `, ${z.schaden} Schaden` : ""}`)

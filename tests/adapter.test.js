@@ -6,10 +6,10 @@ import { verlaufSvg } from "../scripts/ui/diagramm.js";
 import { werteAus } from "../scripts/kern/index.js";
 
 test("Schadensformeln aus dnd5e-Labels", () => {
-  assert.deepEqual(zerlegeFormel("1d8 + 3"), { wuerfelMax: 8, flach: 3 });
-  assert.deepEqual(zerlegeFormel("2d6+1d4-1"), { wuerfelMax: 16, flach: -1 });
-  assert.deepEqual(zerlegeFormel("1d10[fire] + 2"), { wuerfelMax: 10, flach: 2 });
-  assert.deepEqual(zerlegeFormel(""), { wuerfelMax: 0, flach: 0 });
+  assert.deepEqual(zerlegeFormel("1d8 + 3"), { wuerfelMax: 8, durchschnitt: 4.5, flach: 3 });
+  assert.deepEqual(zerlegeFormel("2d6+1d4-1"), { wuerfelMax: 16, durchschnitt: 9.5, flach: -1 });
+  assert.deepEqual(zerlegeFormel("1d10[fire] + 2"), { wuerfelMax: 10, durchschnitt: 5.5, flach: 2 });
+  assert.deepEqual(zerlegeFormel(""), { wuerfelMax: 0, durchschnitt: 0, flach: 0 });
   assert.equal(leseBonus("+5"), 5);
   assert.equal(leseBonus("+5 + 1d4"), 5);
   assert.equal(leseBonus("-1"), -1);
@@ -44,7 +44,7 @@ test("Profil aus einem dnd5e-Akteur", () => {
   assert.equal(p.freieAngriffe, 2);
   assert.equal(p.nahkampf, true);
   assert.deepEqual(p.angriffe.map(a => [a.name, a.bonus, a.wuerfelMax, a.flach]), [["Zweihandaxt", 6, 12, 4], ["Wurfspeer", 6, 6, 4]]);
-  assert.deepEqual(p.zaubertricks, [{ name: "Feuerpfeil", bonus: 4, seiten: 10, flach: 0 }]);
+  assert.deepEqual(p.zaubertricks, [{ name: "Feuerpfeil", art: "angriff", bonus: 4, seiten: 10, flach: 0 }]);
 });
 
 test("Zusätzlicher Angriff und Death's Door", () => {

@@ -20,10 +20,22 @@ Arbeitet zusammen mit:
    Death's-Door- und Todesrisiko, den TP-Verlauf je Seite, Werte je Kreatur und einen Beispielkampf.
    Nach jeder Änderung (AP, Teilnehmer, Regler Monster-TP) erneut drücken.
 
-Gelesen werden TP (Maximum und aktuell), RK, Initiative, Waffen- und Zaubertrick-Angriffe (dnd5e-Activities),
-Mehrfachangriff aus dem Text („two attacks“, „zwei Angriffe“) und Zusätzlicher Angriff. Zauber mit Grad,
-Reaktionen, Heilung und weitere Initiativen (verknüpfte Kampfteilnehmer) folgen in Meilenstein 4.
-Gerechnet wird in einem Web Worker.
+Gelesen werden TP (Maximum und aktuell), RK, Initiative, Rettungswürfe, Zauberplätze, Waffen-Angriffe,
+Zaubertricks und Zauber (Angriff oder Rettungswurf, Fläche), Heilzauber und Heiltränke, *Schild*,
+Mehrfachangriff aus dem Text („two attacks“, „zwei Angriffe“) und Zusätzlicher Angriff. Gerechnet wird in einem Web Worker.
+
+Verhalten in der Simulation (Meilenstein 4):
+
+- **Zauber mit Grad:** 2 AP (Bonusaktion 1 AP), höchstens einmal je Zauber und Zug, verbrauchen den kleinsten passenden Platz.
+  Angriffszauber zählen für die Multiple Check Penalty, Rettungswurf-Zauber nicht.
+- **Rettungswurf-Zauber:** Annahme bis zur Entscheidung: Schaden nach 5e-Durchschnitt, halb bei Erfolg.
+  Flächen treffen höchstens so viele Gegner wie in der Einstellung „Ziele je Flächenzauber“ (Standard 2).
+- **Heilung:** Vor dem Angriff heilt eine Kreatur den bedürftigsten Verbündeten (Death's Door oder bewusstlos zuerst,
+  sonst unter 25 % TP). Tränke kosten 1 AP (Interagieren) und sind nach ihrer Anzahl verbraucht.
+- **Schild:** wandelt einen knappen Treffer in einen Fehlschlag (+5 RK bis zum eigenen Zug), kostet 1 AP aus dem nächsten Zug und einen Platz.
+- **Ausweichen:** übrige AP am Zugende gehen ins Ausweichen (Nachteil auf den nächsten Angriff gegen die Kreatur).
+
+Noch nicht: gezielte Angriffe, Gelegenheitsangriffe (brauchen Positionen), weitere Initiativen (verknüpfte Kampfteilnehmer).
 
 ## Simulationskern
 
@@ -63,5 +75,5 @@ Die Tests prüfen unter anderem die Zahlen aus der Balancing-Rechnung (SC Stufe 
 
 ## Nächste Meilensteine
 
-4. Reaktionen, Ausweichen, gezielte Angriffe, Zauber mit Rettungswurf, Heilung
+4. Rest: gezielte Angriffe, weitere Initiativen
 5. Mehrere Begegnungen mit Rasten, Taktikvorlagen, Export als Journal

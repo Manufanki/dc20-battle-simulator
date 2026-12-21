@@ -40,7 +40,9 @@
     "Ereignis": {
       "deathSave": "Death Save",
       "bewusstlos": "wird bewusstlos",
-      "stirbt": "stirbt"
+      "stirbt": "stirbt",
+      "heilt": "heilt",
+      "weichtAus": "weicht aus"
     },
     "Grad": {
       "fumble": "Patzer",
@@ -48,7 +50,10 @@
       "normal": "Treffer",
       "heavy": "Heavy Hit",
       "brutal": "Brutal Hit",
-      "critical": "Kritisch"
+      "critical": "Kritisch",
+      "schild": "abgewehrt mit Schild",
+      "rettungGelingt": "Rettungswurf gelingt",
+      "rettungMisslingt": "Rettungswurf misslingt"
     },
     "Einstellung": {
       "Laeufe": {
@@ -60,6 +65,10 @@
         "Hinweis": "Option A (voller und halber Würfel) oder Option B (voller Würfel und Zustand).",
         "Maximal": "Option A: Maximaler Schaden",
         "Taktisch": "Option B: Taktischer Schlag"
+      },
+      "Flaeche": {
+        "Name": "Ziele je Flächenzauber",
+        "Hinweis": "Wie viele Gegner ein Flächenzauber (Feuerball usw.) in der Simulation höchstens trifft. Ohne Karte ist das eine Schätzung."
       }
     }
   }

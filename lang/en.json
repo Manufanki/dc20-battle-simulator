@@ -40,7 +40,9 @@
     "Ereignis": {
       "deathSave": "Death save",
       "bewusstlos": "falls unconscious",
-      "stirbt": "dies"
+      "stirbt": "dies",
+      "heilt": "heals",
+      "weichtAus": "dodges"
     },
     "Grad": {
       "fumble": "fumble",
@@ -48,7 +50,10 @@
       "normal": "hit",
       "heavy": "Heavy Hit",
       "brutal": "Brutal Hit",
-      "critical": "Critical"
+      "critical": "Critical",
+      "schild": "blocked by Shield",
+      "rettungGelingt": "save succeeds",
+      "rettungMisslingt": "save fails"
     },
     "Einstellung": {
       "Laeufe": {
@@ -60,6 +65,10 @@
         "Hinweis": "Option A (full plus half die) or option B (full die plus condition).",
         "Maximal": "Option A: maximum damage",
         "Taktisch": "Option B: tactical strike"
+      },
+      "Flaeche": {
+        "Name": "Targets per area spell",
+        "Hinweis": "How many enemies an area spell (Fireball etc.) hits at most in the simulation. Without a map this is an estimate."
       }
     }
   }

@@ -5,7 +5,7 @@
 import { erzeugeZufall, wuerfle, wuerfleW20 } from "./wuerfel.js";
 import { planeZug, STANDARD_KOSTEN } from "./planer.js";
 import { gradAusWurf, statischerSchaden } from "../regeln/treffergrade.js";
-import { zaubertrickWuerfelMax } from "../regeln/zaubertricks.js";
+import { zaubertrickWuerfelMax, wuerfelAnzahlAufStufe } from "../regeln/zaubertricks.js";
 import { AP_ABZUG, TODES_ERSCHOEPFUNG, deathSave, erschoepfungDurchTreffer } from "../regeln/deaths-door.js";
 
 /**
@@ -22,8 +22,13 @@ import { AP_ABZUG, TODES_ERSCHOEPFUNG, deathSave, erschoepfungDurchTreffer } fro
  * @property {boolean} [deathsDoor] Death's Door statt Tod bei 0 TP (Spieler und markierte NSCs)
  * @property {number} [freieAngriffe=1] Zusätzlicher Angriff / Mehrfachangriff
  * @property {boolean} [nahkampf=true]  muss sich in Runde 1 erst bewegen
+ * @property {Object<string,number>} [rettung]  Rettungswurf-Boni ({str, dex, con, int, wis, cha})
+ * @property {Object<string,number>} [plaetze]  freie Zauberplätze je Grad ({1: 4, 2: 2})
+ * @property {boolean} [schild]     kann *Schild* als Reaktion wirken
  * @property {Array<{name:string, bonus:number, wuerfelMax:number, flach:number}>} [angriffe]
- * @property {Array<{name:string, bonus:number, seiten:number, flach:number}>} [zaubertricks]
+ * @property {Array<{name:string, bonus?:number, seiten:number, flach?:number, art?:"angriff"|"rettung", sg?:number, rettung?:string, halbBeiErfolg?:boolean, ziele?:number}>} [zaubertricks]
+ * @property {Array<{name:string, grad:number, ap:number, art:"angriff"|"rettung", bonus?:number, wuerfelMax:number, durchschnitt:number, flach:number, sg?:number, rettung?:string, halbBeiErfolg?:boolean, ziele?:number}>} [zauber]
+ * @property {Array<{name:string, ap:number, durchschnitt:number, flach:number, grad?:number, anzahl?:number}>} [heilung]
  */
 
 export const STANDARD_OPTIONEN = Object.freeze({
@@ -33,21 +38,27 @@ export const STANDARD_OPTIONEN = Object.freeze({
   tpFaktorGegner: 1,
   kosten: STANDARD_KOSTEN,
   kritOption: "maximal",
-  bewegenInRunde1: true
+  bewegenInRunde1: true,
+  heilenUnter: 0.25 // Verbündete unter diesem TP-Anteil werden geheilt (in Death's Door immer)
 });
+
+const SCHILD_RK = 5;
+const durchschnitt = (anzahl, seiten) => anzahl * (seiten + 1) / 2;
 
 /** Angriffsoptionen eines Profils für den Planer. Zaubertricks erscheinen mit 1 AP und mit 2 AP. */
 export function angriffsOptionen(profil) {
-  const optionen = (profil.angriffe ?? []).map(a => ({ ...a, ap: undefined }));
+  const optionen = (profil.angriffe ?? []).map(a => ({ ...a, ap: undefined, art: "angriff" }));
+  const stufe = profil.stufe ?? 1;
   for (const z of profil.zaubertricks ?? []) {
-    const stufe = profil.stufe ?? 1;
-    optionen.push({ name: z.name, bonus: z.bonus, flach: z.flach ?? 0, ap: 1,
-      wuerfelMax: zaubertrickWuerfelMax(z.seiten, stufe, 1), zaubertrick: true });
+    const basis = { name: z.name, bonus: z.bonus ?? 0, flach: z.flach ?? 0, art: z.art ?? "angriff", sg: z.sg,
+      rettung: z.rettung, halbBeiErfolg: z.halbBeiErfolg ?? false, ziele: z.ziele ?? 1, zaubertrick: true };
+    optionen.push({ ...basis, ap: 1, wuerfelMax: zaubertrickWuerfelMax(z.seiten, stufe, 1), durchschnitt: durchschnitt(1, z.seiten) });
     if (zaubertrickWuerfelMax(z.seiten, stufe, 2) > z.seiten) {
-      optionen.push({ name: `${z.name} (eigene Stufe)`, bonus: z.bonus, flach: z.flach ?? 0, ap: 2,
-        wuerfelMax: zaubertrickWuerfelMax(z.seiten, stufe, 2), zaubertrick: true });
+      optionen.push({ ...basis, name: `${z.name} (eigene Stufe)`, ap: 2,
+        wuerfelMax: zaubertrickWuerfelMax(z.seiten, stufe, 2), durchschnitt: durchschnitt(wuerfelAnzahlAufStufe(stufe), z.seiten) });
     }
   }
+  for (const z of profil.zauber ?? []) optionen.push({ ...z, art: z.art ?? "angriff", bonus: z.bonus ?? 0 });
   return optionen;
 }
 
@@ -58,17 +69,33 @@ function erzeugeKaempfer(profil, optionen) {
   return {
     profil,
     angriffe: angriffsOptionen(profil),
+    heilung: (profil.heilung ?? []).map(h => ({ ...h, rest: h.anzahl ?? Infinity })),
+    plaetze: { ...(profil.plaetze ?? {}) },
     tpMax,
     tp: Math.max(1, Math.round(start * faktor)),
     erschoepfung: 0,
     zustand: "aktiv", // aktiv | deathsDoor | bewusstlos | tot
     geliehen: 0,
     schaden: 0,
+    geheilt: 0,
+    schildAktiv: false,
+    ausweichen: false,
     warInDeathsDoor: false
   };
 }
 
 const kaempft = k => k.zustand === "aktiv" || k.zustand === "deathsDoor";
+
+function platzFrei(k, grad) {
+  return Object.entries(k.plaetze).some(([g, n]) => Number(g) >= grad && n > 0);
+}
+
+function nimmPlatz(k, grad) {
+  const g = Object.keys(k.plaetze).map(Number).filter(x => x >= grad && k.plaetze[x] > 0).sort((a, b) => a - b)[0];
+  if (g === undefined) return false;
+  k.plaetze[g]--;
+  return true;
+}
 
 function waehleZiel(gegner) {
   const stehend = gegner.filter(k => k.zustand === "aktiv");
@@ -99,7 +126,80 @@ function nimmTreffer(ziel, grad, schaden) {
   }
 }
 
+/** Reaktion *Schild*: wandelt einen knappen Treffer in einen Fehlschlag, kostet 1 AP aus dem nächsten Zug. */
+function versucheSchild(ziel, w20, bonus) {
+  if (ziel.schildAktiv) return gradAusWurf(w20, bonus, ziel.profil.rk + SCHILD_RK);
+  if (!ziel.profil.schild || ziel.zustand !== "aktiv" || ziel.geliehen > 0 || w20 === 20) return null;
+  const mitSchild = gradAusWurf(w20, bonus, ziel.profil.rk + SCHILD_RK);
+  if (mitSchild.hit || !nimmPlatz(ziel, 1)) return null;
+  ziel.geliehen = 1;
+  ziel.schildAktiv = true;
+  return mitSchild;
+}
+
+/** Heilt den bedürftigsten Verbündeten, wenn es nötig ist und AP reichen. Liefert die verbrauchten AP. */
+function heile(k, alle, ap, optionen, protokoll, runde) {
+  if (!k.heilung.length) return 0;
+  const freunde = alle.filter(x => x.profil.seite === k.profil.seite && x.zustand !== "tot");
+  const beduerftig = freunde
+    .filter(x => x.zustand !== "aktiv" || x.tp / x.tpMax < optionen.heilenUnter)
+    .sort((a, b) => (a.zustand === "aktiv") - (b.zustand === "aktiv") || a.tp / a.tpMax - b.tp / b.tpMax)[0];
+  if (!beduerftig) return 0;
+  const mittel = k.heilung
+    .filter(h => h.rest > 0 && h.ap <= ap && (!(h.grad > 0) || platzFrei(k, h.grad)))
+    .sort((a, b) => a.ap - b.ap || (b.durchschnitt + b.flach) - (a.durchschnitt + a.flach))[0];
+  if (!mittel) return 0;
+  if (mittel.grad > 0) nimmPlatz(k, mittel.grad);
+  mittel.rest--;
+  const menge = Math.max(1, Math.floor(mittel.durchschnitt + mittel.flach));
+  if (beduerftig.zustand !== "aktiv") { beduerftig.zustand = "aktiv"; beduerftig.tp = 0; }
+  beduerftig.tp = Math.min(beduerftig.tpMax, beduerftig.tp + menge);
+  k.geheilt += menge;
+  protokoll?.push({ runde, wer: k.profil.name, ziel: beduerftig.profil.name, angriff: mittel.name, ereignis: "heilt", menge });
+  return mittel.ap;
+}
+
+function fuehreAngriffAus(k, schritt, ziel, zufall, optionen, runde, protokoll) {
+  const opt = schritt.option;
+  let vorteil = schritt.vorteil;
+  if (ziel.ausweichen) { vorteil -= 1; ziel.ausweichen = false; }
+  const w20 = wuerfleW20(zufall, vorteil);
+  let { degree, hit } = gradAusWurf(w20, opt.bonus, ziel.profil.rk);
+  let schild = false;
+  if (hit) {
+    const mitSchild = versucheSchild(ziel, w20, opt.bonus);
+    if (mitSchild) { ({ degree, hit } = mitSchild); schild = !hit; }
+  }
+  const schaden = hit ? statischerSchaden(opt.wuerfelMax, opt.flach, degree, optionen.kritOption) : 0;
+  if (hit) {
+    k.schaden += ziel.zustand === "aktiv" ? Math.min(schaden, ziel.tp) : 0;
+    nimmTreffer(ziel, degree, schaden);
+  }
+  protokoll?.push({ runde, wer: k.profil.name, ziel: ziel.profil.name, angriff: opt.name, vorteil, w20,
+    grad: schild ? "schild" : degree, schaden, zielZustand: ziel.zustand, zielTp: ziel.tp });
+}
+
+function fuehreRettungAus(k, schritt, feinde, zufall, runde, protokoll) {
+  const opt = schritt.option;
+  const ziele = feinde.filter(kaempft).sort((a, b) => (a.zustand !== "aktiv") - (b.zustand !== "aktiv") || a.tp - b.tp)
+    .slice(0, opt.ziele ?? 1);
+  const voll = Math.floor(opt.durchschnitt + opt.flach);
+  for (const ziel of ziele) {
+    const w20 = wuerfle(zufall, 20);
+    const gelungen = w20 + (ziel.profil.rettung?.[opt.rettung] ?? 0) >= opt.sg;
+    const schaden = gelungen ? (opt.halbBeiErfolg ? Math.floor(voll / 2) : 0) : voll;
+    if (schaden > 0) {
+      k.schaden += ziel.zustand === "aktiv" ? Math.min(schaden, ziel.tp) : 0;
+      nimmTreffer(ziel, gelungen ? "normal" : "heavy", schaden);
+    }
+    protokoll?.push({ runde, wer: k.profil.name, ziel: ziel.profil.name, angriff: opt.name, w20,
+      grad: gelungen ? "rettungGelingt" : "rettungMisslingt", schaden, zielZustand: ziel.zustand, zielTp: ziel.tp });
+  }
+}
+
 function zug(k, alle, runde, zufall, optionen, protokoll) {
+  k.schildAktiv = false;
+  k.ausweichen = false;
   if (!kaempft(k)) return;
 
   if (k.zustand === "deathsDoor") {
@@ -116,32 +216,38 @@ function zug(k, alle, runde, zufall, optionen, protokoll) {
   let ap = (k.zustand === "deathsDoor" ? Math.max(0, apMax - AP_ABZUG) : apMax) - k.geliehen;
   k.geliehen = 0;
   if (optionen.bewegenInRunde1 && runde === 1 && (k.profil.nahkampf ?? true)) ap -= optionen.kosten.bewegen;
+  if (ap <= 0) return;
+
+  ap -= heile(k, alle, ap, optionen, protokoll, runde);
   if (ap <= 0 || !k.angriffe.length) return;
 
   const feinde = alle.filter(x => x.profil.seite !== k.profil.seite);
   let ziel = waehleZiel(feinde);
   if (!ziel) return;
 
-  const plan = planeZug({ optionen: k.angriffe, ap, ac: ziel.profil.rk,
+  const plan = planeZug({ optionen: k.angriffe, ap, ac: ziel.profil.rk, rettung: ziel.profil.rettung ?? {},
+    zielAnzahl: feinde.filter(kaempft).length, platzFrei: g => platzFrei(k, g),
     freieAngriffe: k.profil.freieAngriffe ?? 1, kosten: optionen.kosten, kritOption: optionen.kritOption });
 
+  let rest = ap;
   for (const schritt of plan.schritte) {
     if (!kaempft(ziel)) ziel = waehleZiel(feinde);
     if (!ziel) break;
-    const w20 = wuerfleW20(zufall, schritt.vorteil);
-    const { degree, hit } = gradAusWurf(w20, schritt.option.bonus, ziel.profil.rk);
-    const schaden = hit ? statischerSchaden(schritt.option.wuerfelMax, schritt.option.flach, degree, optionen.kritOption) : 0;
-    if (hit) {
-      k.schaden += ziel.zustand === "aktiv" ? Math.min(schaden, ziel.tp) : 0;
-      nimmTreffer(ziel, degree, schaden);
-    }
-    protokoll?.push({ runde, wer: k.profil.name, ziel: ziel.profil.name, angriff: schritt.option.name,
-      vorteil: schritt.vorteil, w20, grad: degree, schaden, zielZustand: ziel.zustand, zielTp: ziel.tp });
+    if (schritt.option.grad > 0 && !nimmPlatz(k, schritt.option.grad)) continue;
+    rest -= schritt.ap;
+    if (schritt.option.art === "rettung") fuehreRettungAus(k, schritt, feinde, zufall, runde, protokoll);
+    else fuehreAngriffAus(k, schritt, ziel, zufall, optionen, runde, protokoll);
+  }
+
+  // Übrige AP: Ausweichen (Nachteil auf den nächsten Angriff gegen diese Kreatur)
+  if (rest >= optionen.kosten.ausweichen && kaempft(k)) {
+    k.ausweichen = true;
+    protokoll?.push({ runde, wer: k.profil.name, ereignis: "weichtAus" });
   }
 }
 
 function momentaufnahme(alle) {
-  return alle.map(k => ({ tp: k.tp, erschoepfung: k.erschoepfung, zustand: k.zustand, schaden: k.schaden }));
+  return alle.map(k => ({ tp: k.tp, erschoepfung: k.erschoepfung, zustand: k.zustand, schaden: k.schaden, geheilt: k.geheilt }));
 }
 
 function seiteBesiegt(alle, seite) {

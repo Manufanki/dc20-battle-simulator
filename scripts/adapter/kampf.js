@@ -54,9 +54,10 @@ export function begegnungAusKampf(combat) {
     if (c.defeated) { uebersprungen.push({ name: c.name, grund: "besiegt" }); continue; }
     const seite = seiteFuer(c);
     if (!seite) { uebersprungen.push({ name: c.name, grund: "neutral" }); continue; }
-    const profil = profilAusAkteur(c.actor, { id: c.id, seite, apMax: apMaxFuer(c), deathsDoor: hatDeathsDoor(c.actor) });
+    const profil = profilAusAkteur(c.actor, { id: c.id, seite, apMax: apMaxFuer(c), deathsDoor: hatDeathsDoor(c.actor),
+      flaechenZiele: einstellung("dc20-battle-simulator", "flaechenZiele", 2) });
     profil.name = c.name || profil.name;
-    if (!profil.angriffe.length && !profil.zaubertricks.length) uebersprungen.push({ name: profil.name, grund: "keine Angriffe erkannt (nimmt nur Schaden)" });
+    if (!profil.angriffe.length && !profil.zaubertricks.length && !profil.zauber.length && !profil.heilung.length) uebersprungen.push({ name: profil.name, grund: "keine Angriffe erkannt (nimmt nur Schaden)" });
     profile.push(profil);
   }
   return { profile, uebersprungen };

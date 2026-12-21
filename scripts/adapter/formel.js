@@ -4,12 +4,13 @@
 
 /**
  * Zerlegt eine einfache Schadensformel in Würfelhöchstwert und festen Bonus.
- * "1d8 + 3" → {wuerfelMax: 8, flach: 3}; "2d6+1d4-1" → {wuerfelMax: 16, flach: -1}.
+ * "1d8 + 3" → {wuerfelMax: 8, durchschnitt: 4.5, flach: 3}; "2d6+1d4-1" → {wuerfelMax: 16, durchschnitt: 9.5, flach: -1}.
  * Unbekannte Teile (z. B. "@mod") werden ignoriert.
  */
 export function zerlegeFormel(formel) {
   const text = String(formel ?? "").replace(/\[[^\]]*\]/g, "").replace(/\s+/g, "");
   let wuerfelMax = 0;
+  let durchschnitt = 0;
   let flach = 0;
   const teile = text.match(/[+-]?[^+-]+/g) ?? [];
   for (const teil of teile) {
@@ -17,12 +18,15 @@ export function zerlegeFormel(formel) {
     const rumpf = teil.replace(/^[+-]/, "");
     const wuerfel = rumpf.match(/^(\d*)d(\d+)/i);
     if (wuerfel) {
-      wuerfelMax += vorzeichen * (Number(wuerfel[1] || 1) * Number(wuerfel[2]));
+      const anzahl = Number(wuerfel[1] || 1);
+      const seiten = Number(wuerfel[2]);
+      wuerfelMax += vorzeichen * anzahl * seiten;
+      durchschnitt += vorzeichen * anzahl * (seiten + 1) / 2;
     } else if (/^\d+$/.test(rumpf)) {
       flach += vorzeichen * Number(rumpf);
     }
   }
-  return { wuerfelMax: Math.max(0, wuerfelMax), flach };
+  return { wuerfelMax: Math.max(0, wuerfelMax), durchschnitt: Math.max(0, durchschnitt), flach };
 }
 
 /** Trefferbonus aus dnd5e `labels.toHit` ("+5", "+5 + 1d4"): nur die festen Zahlen zählen. */
