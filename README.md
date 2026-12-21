@@ -37,7 +37,7 @@ Verhalten in der Simulation (Meilenstein 4):
 
 - **Weitere Initiativen:** verknüpfte Kampfteilnehmer aus dc20-action-points geben der Kreatur mehrere Züge je Runde; die AP der Runde werden auf die Züge aufgeteilt.
 
-Noch nicht: gezielte Angriffe, Gelegenheitsangriffe (brauchen Positionen).
+Nicht abgebildet: gezielte Angriffe (optionale Regel, Manuels Entscheidung) und Gelegenheitsangriffe (brauchen Positionen).
 
 ## Simulationskern
 
@@ -77,5 +77,4 @@ Die Tests prüfen unter anderem die Zahlen aus der Balancing-Rechnung (SC Stufe 
 
 ## Nächste Meilensteine
 
-4. Rest: gezielte Angriffe
-5. Mehrere Begegnungen mit Rasten, Taktikvorlagen, Export als Journal
+4. Mehrere Begegnungen mit Rasten, Taktikvorlagen, Export als Journal
