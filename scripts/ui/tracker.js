@@ -1,5 +1,6 @@
 /**
- * Kampf-Tab: Knopf „Berechnen“ in der Kopfzeile und Death's-Door-Schalter für NSCs.
+ * Kampf-Tab: Knopf „Berechnen“ in der Kopfzeile, Zeilenfarbe je Seite (grün Gruppe, rot Gegner),
+ * Seiten- und Death's-Door-Schalter für NSCs.
  */
 import { MODULE_ID, hatDeathsDoor } from "../adapter/dnd5e.js";
 import { ErgebnisFenster } from "./ergebnis.js";
@@ -34,6 +35,9 @@ export function erweitereKampfTab(app, html) {
     const actor = c?.actor;
     zeile.querySelector(".dc20bs-dd")?.remove();
     zeile.querySelector(".dc20bs-seite")?.remove();
+    zeile.classList.remove("dc20bs-zeile-gruppe", "dc20bs-zeile-gegner");
+    const zeilenSeite = c ? seiteFuer(c) : null;
+    if (zeilenSeite) zeile.classList.add(`dc20bs-zeile-${zeilenSeite}`);
     if (!actor || actor.type === "character") continue;
 
     // Seitenschalter: automatisch (Disposition) → Gruppe → Gegner → automatisch

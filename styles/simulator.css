@@ -1,4 +1,7 @@
 .dc20bs-berechnen { flex: 0 0 auto; margin: 4px 0; width: 100%; }
+/* Zeilenfarbe je Seite; als Verlauf über dem Hintergrund, damit die Markierung des aktiven Zugs sichtbar bleibt */
+li.combatant.dc20bs-zeile-gruppe { background-image: linear-gradient(rgba(60, 170, 80, 0.18), rgba(60, 170, 80, 0.18)); }
+li.combatant.dc20bs-zeile-gegner { background-image: linear-gradient(rgba(200, 50, 40, 0.18), rgba(200, 50, 40, 0.18)); }
 .combatant .dc20bs-dd { flex: 0 0 20px; text-align: center; opacity: 0.5; }
 .combatant .dc20bs-seite { flex: 0 0 20px; text-align: center; opacity: 0.5; }
 .combatant .dc20bs-seite.gewaehlt { opacity: 1; }

@@ -18,6 +18,8 @@ Arbeitet zusammen mit:
 4. Bei NSCs mit dem Totenkopf-Schalter Death's Door einschalten (Herz = an). Spielercharaktere haben es immer.
    Mit dem Seitenschalter daneben legst du fest, auf welcher Seite ein NSC kämpft
    (automatisch nach Disposition → Gruppe → Gegner), unabhängig von der Token-Disposition.
+   Die Zeilen im Kampf-Tab zeigen die Seite farbig: leicht grün für die Gruppe, leicht rot für Gegner
+   (nur für die Spielleitung sichtbar).
 5. Im Kampf-Tab auf **Berechnen** drücken. Das Ergebnisfenster zeigt Einstufung, Siegchance, Runden,
    Death's-Door- und Todesrisiko, den TP-Verlauf je Seite, Werte je Kreatur und einen Beispielkampf.
    Nach jeder Änderung (AP, Teilnehmer, Regler Monster-TP) erneut drücken.
