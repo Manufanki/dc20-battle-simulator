@@ -27,7 +27,7 @@ jobs:
           mv module.tmp.json module.json
 
       - name: Build module.zip
-        run: zip -r module.zip module.json scripts lang -x "*desktop.ini"
+        run: zip -r module.zip module.json scripts templates styles lang -x "*desktop.ini"
 
       - name: Upload release assets
         env:

@@ -1,1 +1,66 @@
-{ "DC20BS": { "Berechnen": "Simulate" } }
+{
+  "DC20BS": {
+    "Titel": "DC20 Battle Simulator",
+    "Berechnen": "Simulate",
+    "BerechnenHinweis": "Simulate this combat with the current combatants and AP",
+    "Rechnet": "Simulating …",
+    "ZweiSeiten": "The simulation needs at least one party member and one hostile enemy.",
+    "DeathsDoorAn": "Death's Door on: this NPC does not die at 0 HP",
+    "DeathsDoorAus": "Death's Door off: this NPC dies at 0 HP",
+    "Kopf": {
+      "Einstufung": "Rating",
+      "Sieg": "Party wins",
+      "Runden": "Rounds (10th–90th pct.)",
+      "DeathsDoor": "At least one PC at Death's Door",
+      "Tot": "At least one PC dead"
+    },
+    "Einstufung": {
+      "leicht": "easy",
+      "mittel": "medium",
+      "schwer": "hard",
+      "toedlich": "deadly"
+    },
+    "Verlauf": "HP per side and round",
+    "Gruppe": "Party",
+    "Gegner": "Enemies",
+    "Band": "Area: 10th to 90th percentile",
+    "Spalte": {
+      "Name": "Name",
+      "Frei": "Attacks without penalty",
+      "Schaden": "Damage/round",
+      "DeathsDoor": "Death's Door",
+      "Tot": "dead",
+      "TpEnde": "HP at end"
+    },
+    "TpBasis": "Enemy HP multiplied by",
+    "Laeufe": "runs",
+    "TpFaktor": "Monster HP",
+    "Uebersprungen": "Not included",
+    "Beispiel": "Sample combat",
+    "Ereignis": {
+      "deathSave": "Death save",
+      "bewusstlos": "falls unconscious",
+      "stirbt": "dies"
+    },
+    "Grad": {
+      "fumble": "fumble",
+      "miss": "miss",
+      "normal": "hit",
+      "heavy": "Heavy Hit",
+      "brutal": "Brutal Hit",
+      "critical": "Critical"
+    },
+    "Einstellung": {
+      "Laeufe": {
+        "Name": "Runs per simulation",
+        "Hinweis": "More runs are more precise but take longer."
+      },
+      "Krit": {
+        "Name": "Critical hit in the simulation",
+        "Hinweis": "Option A (full plus half die) or option B (full die plus condition).",
+        "Maximal": "Option A: maximum damage",
+        "Taktisch": "Option B: tactical strike"
+      }
+    }
+  }
+}

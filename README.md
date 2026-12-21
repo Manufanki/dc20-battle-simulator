@@ -9,7 +9,23 @@ Arbeitet zusammen mit:
 - [dc20-action-points](https://github.com/Manufanki/dc20-action-points): AP je Kampfteilnehmer und AP-Kosten
 - [dc20-combat-system](https://github.com/Manufanki/dc20-combat-system): Treffergrade und statischer Schaden
 
-## Stand: Meilenstein 1 (Simulationskern)
+## Benutzung (Meilenstein 2 und 3)
+
+1. Modul aktivieren (dazu dc20-action-points, empfohlen dc20-combat-system).
+2. Kampf wie gewohnt im Kampf-Tab anlegen. Freundliche Tokens und Spielercharaktere sind die Gruppe,
+   feindliche Tokens die Gegner, neutrale bleiben außen vor.
+3. AP je Kampfteilnehmer über dc20-action-points einstellen.
+4. Bei NSCs mit dem Totenkopf-Schalter Death's Door einschalten (Herz = an). Spielercharaktere haben es immer.
+5. Im Kampf-Tab auf **Berechnen** drücken. Das Ergebnisfenster zeigt Einstufung, Siegchance, Runden,
+   Death's-Door- und Todesrisiko, den TP-Verlauf je Seite, Werte je Kreatur und einen Beispielkampf.
+   Nach jeder Änderung (AP, Teilnehmer, Regler Monster-TP) erneut drücken.
+
+Gelesen werden TP (Maximum und aktuell), RK, Initiative, Waffen- und Zaubertrick-Angriffe (dnd5e-Activities),
+Mehrfachangriff aus dem Text („two attacks“, „zwei Angriffe“) und Zusätzlicher Angriff. Zauber mit Grad,
+Reaktionen, Heilung und weitere Initiativen (verknüpfte Kampfteilnehmer) folgen in Meilenstein 4.
+Gerechnet wird in einem Web Worker.
+
+## Simulationskern
 
 Der Kern hat keinen Foundry-Bezug und läuft auch auf der Kommandozeile.
 
@@ -47,7 +63,5 @@ Die Tests prüfen unter anderem die Zahlen aus der Balancing-Rechnung (SC Stufe 
 
 ## Nächste Meilensteine
 
-2. Knopf „Berechnen“ im Kampf-Tab, AP aus dc20-action-points, Kampfprofile aus dnd5e-Akteuren
-3. Ergebnisfenster mit Verlauf je Runde und je Kreatur
 4. Reaktionen, Ausweichen, gezielte Angriffe, Zauber mit Rettungswurf, Heilung
 5. Mehrere Begegnungen mit Rasten, Taktikvorlagen, Export als Journal

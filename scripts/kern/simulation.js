@@ -14,6 +14,7 @@ import { AP_ABZUG, TODES_ERSCHOEPFUNG, deathSave, erschoepfungDurchTreffer } fro
  * @property {string} name
  * @property {"gruppe"|"gegner"} seite
  * @property {number} tp            Trefferpunkte (Maximum)
+ * @property {number} [tpStart]     aktuelle TP zu Beginn (Standard: Maximum)
  * @property {number} rk            Rüstungsklasse
  * @property {number} [ini=0]       Initiativebonus
  * @property {number} [apMax=4]     AP je Zug (aus dc20-action-points)
@@ -53,11 +54,12 @@ export function angriffsOptionen(profil) {
 function erzeugeKaempfer(profil, optionen) {
   const faktor = profil.seite === "gegner" ? optionen.tpFaktorGegner : 1;
   const tpMax = Math.max(1, Math.round(profil.tp * faktor));
+  const start = Math.min(profil.tpStart ?? profil.tp, profil.tp);
   return {
     profil,
     angriffe: angriffsOptionen(profil),
     tpMax,
-    tp: tpMax,
+    tp: Math.max(1, Math.round(start * faktor)),
     erschoepfung: 0,
     zustand: "aktiv", // aktiv | deathsDoor | bewusstlos | tot
     geliehen: 0,

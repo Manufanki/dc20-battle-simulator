@@ -1,1 +1,66 @@
-{ "DC20BS": { "Berechnen": "Berechnen" } }
+{
+  "DC20BS": {
+    "Titel": "DC20-Kampfsimulator",
+    "Berechnen": "Berechnen",
+    "BerechnenHinweis": "Kampf mit den aktuellen Teilnehmern und AP simulieren",
+    "Rechnet": "Rechne …",
+    "ZweiSeiten": "Für die Simulation braucht es mindestens eine Kreatur der Gruppe und einen feindlichen Gegner.",
+    "DeathsDoorAn": "Death's Door an: dieser NSC stirbt nicht bei 0 TP",
+    "DeathsDoorAus": "Death's Door aus: dieser NSC stirbt bei 0 TP",
+    "Kopf": {
+      "Einstufung": "Einstufung",
+      "Sieg": "Sieg der Gruppe",
+      "Runden": "Runden (10.–90. Perz.)",
+      "DeathsDoor": "Mind. ein SC in Death's Door",
+      "Tot": "Mind. ein SC tot"
+    },
+    "Einstufung": {
+      "leicht": "leicht",
+      "mittel": "mittel",
+      "schwer": "schwer",
+      "toedlich": "tödlich"
+    },
+    "Verlauf": "TP je Seite und Runde",
+    "Gruppe": "Gruppe",
+    "Gegner": "Gegner",
+    "Band": "Fläche: 10. bis 90. Perzentil",
+    "Spalte": {
+      "Name": "Name",
+      "Frei": "Angriffe ohne Penalty",
+      "Schaden": "Schaden/Runde",
+      "DeathsDoor": "Death's Door",
+      "Tot": "tot",
+      "TpEnde": "TP am Ende"
+    },
+    "TpBasis": "TP der Gegner mit Faktor",
+    "Laeufe": "Durchläufe",
+    "TpFaktor": "Monster-TP",
+    "Uebersprungen": "Nicht berücksichtigt",
+    "Beispiel": "Beispielkampf",
+    "Ereignis": {
+      "deathSave": "Death Save",
+      "bewusstlos": "wird bewusstlos",
+      "stirbt": "stirbt"
+    },
+    "Grad": {
+      "fumble": "Patzer",
+      "miss": "verfehlt",
+      "normal": "Treffer",
+      "heavy": "Heavy Hit",
+      "brutal": "Brutal Hit",
+      "critical": "Kritisch"
+    },
+    "Einstellung": {
+      "Laeufe": {
+        "Name": "Durchläufe je Berechnung",
+        "Hinweis": "Mehr Durchläufe sind genauer, brauchen aber länger."
+      },
+      "Krit": {
+        "Name": "Kritischer Treffer in der Simulation",
+        "Hinweis": "Option A (voller und halber Würfel) oder Option B (voller Würfel und Zustand).",
+        "Maximal": "Option A: Maximaler Schaden",
+        "Taktisch": "Option B: Taktischer Schlag"
+      }
+    }
+  }
+}
