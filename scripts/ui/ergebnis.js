@@ -20,6 +20,7 @@ export async function skaliereTp(actor, faktor) {
   const hp = actor.system?.attributes?.hp ?? {};
   const original = actor.getFlag(MODULE_ID, "tpOriginal") ?? { max: Number(hp.max) || 1, value: Number(hp.value) || 0 };
   const anteil = (Number(hp.value) || 0) / (Number(hp.max) || 1);
+  if (faktor === 1 && !actor.getFlag(MODULE_ID, "tpOriginal")) return; // nichts angewendet: TP nicht anfassen
   if (faktor === 1) {
     await actor.update({ "system.attributes.hp.max": original.max, "system.attributes.hp.value": Math.round(original.max * anteil) });
     return actor.unsetFlag(MODULE_ID, "tpOriginal");
@@ -137,8 +138,9 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #anwenden() {
     this.#leseRegler();
     const werte = { tp: this.tpFaktor, schaden: this.schadenWuerfel, angriff: this.angriffBonus };
+    // Nur NSCs: Spielercharaktere werden nie verändert, auch wenn sie als Gegner eingestellt sind.
     const gegner = (this.profile ?? []).filter(p => p.seite === "gegner")
-      .map(p => this.combat?.combatants.get(p.id)).filter(c => c?.actor);
+      .map(p => this.combat?.combatants.get(p.id)).filter(c => c?.actor && c.actor.type !== "character");
     if (!gegner.length) return;
     const verknuepft = gegner.filter(c => c.token?.actorLink).map(c => c.name);
     const text = this.#stellschraubenText();
