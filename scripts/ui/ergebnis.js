@@ -1,6 +1,7 @@
 /**
  * Ergebnisfenster: Kopfzeile, Verlauf je Seite, Werte je Kreatur, Beispielkampf.
- * Der Regler „Monster-TP“ rechnet mit der gleichen Begegnung neu.
+ * Drei Stellschrauben für die Gegner (TP, Schadenswürfel, Angriffsbonus) rechnen die gleiche Begegnung neu;
+ * weicht eine davon vom Original ab, läuft zum Vergleich auch die unveränderte Begegnung.
  */
 import { MODULE_ID } from "../adapter/dnd5e.js";
 import { begegnungAusKampf, kostenAusEinstellungen } from "../adapter/kampf.js";
@@ -50,7 +51,10 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   tpFaktor = 1;
+  schadenWuerfel = 0;
+  angriffBonus = 0;
   ergebnis = null;
+  vergleich = null;
   rechnet = false;
 
   async berechne() {
@@ -65,19 +69,25 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn(game.i18n.localize("DC20BS.ZweiSeiten"));
       return this.render();
     }
-    this.ergebnis = await rechne(profile, {
+    const basis = {
       laeufe: game.settings.get(MODULE_ID, "laeufe"),
       kritOption: game.settings.get(MODULE_ID, "kritOption"),
-      tpFaktorGegner: this.tpFaktor,
       kosten: kostenAusEinstellungen()
-    });
+    };
+    const angepasst = this.tpFaktor !== 1 || this.schadenWuerfel !== 0 || this.angriffBonus !== 0;
+    [this.ergebnis, this.vergleich] = await Promise.all([
+      rechne(profile, { ...basis, tpFaktorGegner: this.tpFaktor, schadenWuerfelGegner: this.schadenWuerfel, angriffBonusGegner: this.angriffBonus }),
+      angepasst ? rechne(profile, basis) : null
+    ]);
     this.rechnet = false;
     return this.render();
   }
 
   static async #neu() {
-    const regler = this.element.querySelector("select[name=tpFaktor]");
-    this.tpFaktor = Number(regler?.value) || 1;
+    const wert = name => Number(this.element.querySelector(`select[name=${name}]`)?.value);
+    this.tpFaktor = wert("tpFaktor") || 1;
+    this.schadenWuerfel = wert("schadenWuerfel") || 0;
+    this.angriffBonus = wert("angriffBonus") || 0;
     await this.berechne();
   }
 
@@ -101,8 +111,14 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext() {
     const e = this.ergebnis;
-    const faktoren = Object.fromEntries([1, 1.25, 1.5, 1.75, 2].map(f => [String(f), `×${f.toLocaleString("de-DE")}`]));
-    const basis = { rechnet: this.rechnet, faktoren, tpFaktorText: String(this.tpFaktor), uebersprungen: this.uebersprungen ?? [] };
+    const faktoren = Object.fromEntries([0.75, 1, 1.25, 1.5, 1.75, 2].map(f => [String(f), `×${f.toLocaleString("de-DE")}`]));
+    const wuerfelStufen = Object.fromEntries([0, 1, 2, 3].map(n => [String(n), n ? `+${n} ${game.i18n.localize(n === 1 ? "DC20BS.Wuerfel" : "DC20BS.WuerfelMehr")}` : "±0"]));
+    const bonusStufen = Object.fromEntries([-2, -1, 0, 1, 2, 3, 4].map(n => [String(n), n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0"]));
+    const basis = {
+      rechnet: this.rechnet, faktoren, wuerfelStufen, bonusStufen, uebersprungen: this.uebersprungen ?? [],
+      tpFaktorText: String(this.tpFaktor), schadenWuerfelText: String(this.schadenWuerfel), angriffBonusText: String(this.angriffBonus),
+      stellschrauben: `TP ×${this.tpFaktor.toLocaleString("de-DE")} · ${wuerfelStufen[this.schadenWuerfel]} ${game.i18n.localize("DC20BS.Schaden")} · ${bonusStufen[this.angriffBonus]} ${game.i18n.localize("DC20BS.Angriff")}`
+    };
     if (!e) return basis;
     const letzte = e.verlauf.at(-1);
     const kaempfer = this.profile.map((p, i) => ({
@@ -125,7 +141,13 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       ergebnis: true,
       einstufung: game.i18n.localize(`DC20BS.Einstufung.${einstufung(e)}`),
       sieg: prozent(e.siegGruppe),
-      runden: `${e.runden.median} (${e.runden.p10}–${e.runden.p90})`,
+      runden: game.i18n.format("DC20BS.RundenWert", { median: e.runden.median }),
+      rundenSpanne: game.i18n.format("DC20BS.RundenSpanne", { p10: e.runden.p10, p90: e.runden.p90 }),
+      vergleich: this.vergleich ? game.i18n.format("DC20BS.Vergleich", {
+        sieg: prozent(this.vergleich.siegGruppe), median: this.vergleich.runden.median,
+        p10: this.vergleich.runden.p10, p90: this.vergleich.runden.p90,
+        einstufung: game.i18n.localize(`DC20BS.Einstufung.${einstufung(this.vergleich)}`)
+      }) : null,
       dd: prozent(e.mindestensEinerDeathsDoor),
       tot: prozent(e.mindestensEinerTot),
       laeufe: e.laeufe.toLocaleString("de-DE"),

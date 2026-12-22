@@ -10,7 +10,7 @@
     "Kopf": {
       "Einstufung": "Einstufung",
       "Sieg": "Sieg der Gruppe",
-      "Runden": "Runden (10.–90. Perz.)",
+      "Runden": "Dauer",
       "DeathsDoor": "Mind. ein SC in Death's Door",
       "Tot": "Mind. ein SC tot"
     },
@@ -83,6 +83,19 @@
       "neutral": "nimmt nicht teil",
       "gewaehlt": "gewählt",
       "automatisch": "automatisch nach Disposition"
-    }
+    },
+    "RundenWert": "≈ {median} Runden",
+    "RundenSpanne": "meist {p10}–{p90}",
+    "Vergleich": "Ohne Anpassung: {einstufung}, Sieg {sieg}, ≈ {median} Runden (meist {p10}–{p90})",
+    "StellschraubenGegner": "Stellschrauben der Gegner",
+    "Schaden": "Schaden",
+    "Angriff": "Angriff",
+    "Wuerfel": "Würfel",
+    "WuerfelMehr": "Würfel",
+    "SchadenWuerfel": "Schadenswürfel",
+    "AngriffBonus": "Angriffsbonus / SG",
+    "TpFaktorHinweis": "Mehr TP machen den Kampf zäher und länger.",
+    "SchadenHinweis": "Zusätzliche Schadenswürfel je Angriff (Größe des größten Würfels, z. B. 1W8 → 2W8). Macht den Kampf gefährlicher, aber kürzer.",
+    "AngriffHinweis": "Erhöht Trefferbonus und Rettungswurf-SG der Gegner. Mehr Treffer und mehr Heavy/Brutal Hits, ohne den Kampf zu verlängern."
   }
 }

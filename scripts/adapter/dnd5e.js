@@ -36,7 +36,8 @@ function schadenAus(akt) {
   return {
     wuerfelMax: teile.reduce((s, d) => s + d.wuerfelMax, 0),
     durchschnitt: teile.reduce((s, d) => s + d.durchschnitt, 0),
-    flach: teile.reduce((s, d) => s + d.flach, 0)
+    flach: teile.reduce((s, d) => s + d.flach, 0),
+    seiten: teile.reduce((m, d) => Math.max(m, d.seiten), 0)
   };
 }
 
@@ -103,7 +104,7 @@ export function profilAusAkteur(actor, rahmen) {
       }
       if ((akt.attack?.type?.value ?? "melee") === "melee") nahkampf = true;
       angriffe.push({ name: akt.name && akt.name !== item.name ? `${item.name}: ${akt.name}` : item.name, bonus,
-        wuerfelMax: schaden.wuerfelMax, flach: schaden.flach });
+        wuerfelMax: schaden.wuerfelMax, flach: schaden.flach, seiten: schaden.seiten });
     }
 
     if (!istZauber) continue;

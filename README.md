@@ -20,9 +20,14 @@ Arbeitet zusammen mit:
    (automatisch nach Disposition → Gruppe → Gegner), unabhängig von der Token-Disposition.
    Die Zeilen im Kampf-Tab zeigen die Seite farbig: leicht grün für die Gruppe, leicht rot für Gegner
    (nur für die Spielleitung sichtbar).
-5. Im Kampf-Tab auf **Berechnen** drücken. Das Ergebnisfenster zeigt Einstufung, Siegchance, Runden,
-   Death's-Door- und Todesrisiko, den TP-Verlauf je Seite, Werte je Kreatur und einen Beispielkampf.
-   Nach jeder Änderung (AP, Teilnehmer, Regler Monster-TP) erneut drücken.
+5. Im Kampf-Tab auf **Berechnen** drücken. Das Ergebnisfenster zeigt Einstufung, Siegchance, Dauer
+   (≈ Median der Runden, „meist“ = 10. bis 90. Perzentil), Death's-Door- und Todesrisiko, den TP-Verlauf je Seite,
+   Werte je Kreatur und einen Beispielkampf.
+   **Stellschrauben der Gegner:** Monster-TP (×0,75 bis ×2), Schadenswürfel (+1 bis +3 Würfel in der Größe des
+   größten Schadenswürfels, z. B. 1W8 → 2W8) und Angriffsbonus / SG (−2 bis +4, gilt für Trefferwurf und
+   Rettungswurf-SG). Mehr TP verlängern den Kampf, mehr Schaden oder Angriffsbonus machen ihn gefährlicher,
+   ohne ihn zu verlängern. Weicht eine Stellschraube ab, zeigt das Fenster zum Vergleich das Ergebnis ohne Anpassung.
+   Nach jeder Änderung (AP, Teilnehmer, Stellschrauben) erneut drücken.
 6. **TP übernehmen** setzt die TP der Gegner in diesem Kampf auf den gewählten Faktor (nach Rückfrage).
    Das Original bleibt gespeichert; ×1 stellt es wieder her. Bei verknüpften Akteuren ändert sich der Akteur selbst.
    Die Simulation rechnet immer vom Original aus, der Faktor wirkt also nie doppelt.
@@ -61,7 +66,8 @@ Der Kern hat keinen Foundry-Bezug und läuft auch auf der Kommandozeile.
 | `scripts/kern/auswertung.js` | Monte Carlo (Standard 2.000 Läufe) und Auswertung je Runde |
 
 Regeln: Death's Door gilt für die Gruppe und für NSCs mit `deathsDoor: true`; alle anderen sterben bei 0 TP.
-Der Regler `tpFaktorGegner` multipliziert die TP der Gegner (zum Evaluieren, nicht Teil der Hausregeln).
+Die Stellschrauben `tpFaktorGegner`, `schadenWuerfelGegner` und `angriffBonusGegner` gelten nur für die Gegner
+(zum Evaluieren, nicht Teil der Hausregeln).
 
 ```js
 import { werteAus } from "./scripts/kern/index.js";

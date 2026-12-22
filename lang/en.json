@@ -10,7 +10,7 @@
     "Kopf": {
       "Einstufung": "Rating",
       "Sieg": "Party wins",
-      "Runden": "Rounds (10th–90th pct.)",
+      "Runden": "Duration",
       "DeathsDoor": "At least one PC at Death's Door",
       "Tot": "At least one PC dead"
     },
@@ -83,6 +83,19 @@
       "neutral": "not taking part",
       "gewaehlt": "chosen",
       "automatisch": "automatic by disposition"
-    }
+    },
+    "RundenWert": "≈ {median} rounds",
+    "RundenSpanne": "usually {p10}–{p90}",
+    "Vergleich": "Unchanged: {einstufung}, win {sieg}, ≈ {median} rounds (usually {p10}–{p90})",
+    "StellschraubenGegner": "Enemy adjustments",
+    "Schaden": "damage",
+    "Angriff": "attack",
+    "Wuerfel": "die",
+    "WuerfelMehr": "dice",
+    "SchadenWuerfel": "Damage dice",
+    "AngriffBonus": "Attack bonus / DC",
+    "TpFaktorHinweis": "More HP makes the fight longer.",
+    "SchadenHinweis": "Extra damage dice per attack (size of the largest die). More dangerous, shorter fight.",
+    "AngriffHinweis": "Raises enemy attack bonus and save DC. More hits without making the fight longer."
   }
 }

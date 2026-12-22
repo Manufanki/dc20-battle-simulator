@@ -7,10 +7,11 @@
   <div class="dc20bs-kopf">
     <div class="dc20bs-wert dc20bs-einstufung"><span>{{localize "DC20BS.Kopf.Einstufung"}}</span><strong>{{einstufung}}</strong></div>
     <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.Sieg"}}</span><strong>{{sieg}}</strong></div>
-    <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.Runden"}}</span><strong>{{runden}}</strong></div>
+    <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.Runden"}}</span><strong>{{runden}}</strong><span>{{rundenSpanne}}</span></div>
     <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.DeathsDoor"}}</span><strong>{{dd}}</strong></div>
     <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.Tot"}}</span><strong>{{tot}}</strong></div>
   </div>
+  {{#if vergleich}}<p class="dc20bs-vergleich"><i class="fa-solid fa-scale-balanced"></i> {{vergleich}}</p>{{/if}}
 
   <h3>{{localize "DC20BS.Verlauf"}}</h3>
   <div class="dc20bs-legende"><span class="gruppe">{{localize "DC20BS.Gruppe"}}</span><span class="gegner">{{localize "DC20BS.Gegner"}}</span><span>{{localize "DC20BS.Band"}}</span></div>
@@ -35,11 +36,16 @@
       {{/each}}
     </tbody>
   </table>
-  <p class="dc20bs-hinweis">{{localize "DC20BS.TpBasis"}} ×{{tpFaktorText}} · {{laeufe}} {{localize "DC20BS.Laeufe"}}</p>
+  <p class="dc20bs-hinweis">{{localize "DC20BS.StellschraubenGegner"}}: {{stellschrauben}} · {{laeufe}} {{localize "DC20BS.Laeufe"}}</p>
   {{/if}}
 
+  <h3>{{localize "DC20BS.StellschraubenGegner"}}</h3>
   <div class="dc20bs-regler">
-    <label>{{localize "DC20BS.TpFaktor"}} <select name="tpFaktor">{{selectOptions faktoren selected=tpFaktorText}}</select></label>
+    <label data-tooltip="{{localize "DC20BS.TpFaktorHinweis"}}">{{localize "DC20BS.TpFaktor"}} <select name="tpFaktor">{{selectOptions faktoren selected=tpFaktorText}}</select></label>
+    <label data-tooltip="{{localize "DC20BS.SchadenHinweis"}}">{{localize "DC20BS.SchadenWuerfel"}} <select name="schadenWuerfel">{{selectOptions wuerfelStufen selected=schadenWuerfelText}}</select></label>
+    <label data-tooltip="{{localize "DC20BS.AngriffHinweis"}}">{{localize "DC20BS.AngriffBonus"}} <select name="angriffBonus">{{selectOptions bonusStufen selected=angriffBonusText}}</select></label>
+  </div>
+  <div class="dc20bs-regler">
     <button type="button" data-action="neu"><i class="fa-solid fa-rotate"></i> {{localize "DC20BS.Berechnen"}}</button>
     <button type="button" data-action="tpUebernehmen" data-tooltip="{{localize "DC20BS.TpUebernehmenHinweis"}}"><i class="fa-solid fa-heart-circle-plus"></i> {{localize "DC20BS.TpUebernehmen"}}</button>
   </div>

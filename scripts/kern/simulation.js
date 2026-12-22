@@ -26,7 +26,7 @@ import { AP_ABZUG, TODES_ERSCHOEPFUNG, deathSave, erschoepfungDurchTreffer } fro
  * @property {Object<string,number>} [plaetze]  freie Zauberplätze je Grad ({1: 4, 2: 2})
  * @property {boolean} [schild]     kann *Schild* als Reaktion wirken
  * @property {number} [initiativen=1] Züge je Runde (weitere Initiativen aus dc20-action-points); die AP der Runde werden aufgeteilt
- * @property {Array<{name:string, bonus:number, wuerfelMax:number, flach:number}>} [angriffe]
+ * @property {Array<{name:string, bonus:number, wuerfelMax:number, flach:number, seiten?:number}>} [angriffe]  seiten = größter Schadenswürfel
  * @property {Array<{name:string, bonus?:number, seiten:number, flach?:number, art?:"angriff"|"rettung", sg?:number, rettung?:string, halbBeiErfolg?:boolean, ziele?:number}>} [zaubertricks]
  * @property {Array<{name:string, grad:number, ap:number, art:"angriff"|"rettung", bonus?:number, wuerfelMax:number, durchschnitt:number, flach:number, sg?:number, rettung?:string, halbBeiErfolg?:boolean, ziele?:number}>} [zauber]
  * @property {Array<{name:string, ap:number, durchschnitt:number, flach:number, grad?:number, anzahl?:number}>} [heilung]
@@ -37,6 +37,8 @@ export const STANDARD_OPTIONEN = Object.freeze({
   maxRunden: 20,
   seed: undefined,
   tpFaktorGegner: 1,
+  schadenWuerfelGegner: 0, // Stellschraube: zusätzliche Schadenswürfel je Angriff der Gegner
+  angriffBonusGegner: 0,   // Stellschraube: Angriffsbonus und Rettungswurf-SG der Gegner
   kosten: STANDARD_KOSTEN,
   kritOption: "maximal",
   bewegenInRunde1: true,
@@ -52,7 +54,7 @@ export function angriffsOptionen(profil) {
   const stufe = profil.stufe ?? 1;
   for (const z of profil.zaubertricks ?? []) {
     const basis = { name: z.name, bonus: z.bonus ?? 0, flach: z.flach ?? 0, art: z.art ?? "angriff", sg: z.sg,
-      rettung: z.rettung, halbBeiErfolg: z.halbBeiErfolg ?? false, ziele: z.ziele ?? 1, zaubertrick: true };
+      rettung: z.rettung, halbBeiErfolg: z.halbBeiErfolg ?? false, ziele: z.ziele ?? 1, zaubertrick: true, seiten: z.seiten };
     optionen.push({ ...basis, ap: 1, wuerfelMax: zaubertrickWuerfelMax(z.seiten, stufe, 1), durchschnitt: durchschnitt(1, z.seiten) });
     if (zaubertrickWuerfelMax(z.seiten, stufe, 2) > z.seiten) {
       optionen.push({ ...basis, name: `${z.name} (eigene Stufe)`, ap: 2,
@@ -63,13 +65,34 @@ export function angriffsOptionen(profil) {
   return optionen;
 }
 
+/**
+ * Stellschrauben „Schadenswürfel“ und „Angriffsbonus“ auf eine Angriffsoption anwenden.
+ * Zusätzliche Würfel haben die Größe des größten Schadenswürfels (ohne Angabe W6).
+ */
+export function verstaerke(opt, wuerfel = 0, bonus = 0) {
+  const neu = { ...opt };
+  if (wuerfel && (opt.wuerfelMax > 0 || opt.durchschnitt > 0)) {
+    const seiten = opt.seiten || 6;
+    neu.wuerfelMax = (opt.wuerfelMax ?? 0) + wuerfel * seiten;
+    neu.durchschnitt = (opt.durchschnitt ?? 0) + wuerfel * (seiten + 1) / 2;
+  }
+  if (bonus) {
+    neu.bonus = (opt.bonus ?? 0) + bonus;
+    if (opt.sg !== undefined) neu.sg = opt.sg + bonus;
+  }
+  return neu;
+}
+
 function erzeugeKaempfer(profil, optionen) {
-  const faktor = profil.seite === "gegner" ? optionen.tpFaktorGegner : 1;
+  const gegner = profil.seite === "gegner";
+  const faktor = gegner ? optionen.tpFaktorGegner : 1;
+  const wuerfel = gegner ? optionen.schadenWuerfelGegner ?? 0 : 0;
+  const bonus = gegner ? optionen.angriffBonusGegner ?? 0 : 0;
   const tpMax = Math.max(1, Math.round(profil.tp * faktor));
   const start = Math.min(profil.tpStart ?? profil.tp, profil.tp);
   return {
     profil,
-    angriffe: angriffsOptionen(profil),
+    angriffe: angriffsOptionen(profil).map(o => verstaerke(o, wuerfel, bonus)),
     heilung: (profil.heilung ?? []).map(h => ({ ...h, rest: h.anzahl ?? Infinity })),
     plaetze: { ...(profil.plaetze ?? {}) },
     tpMax,
