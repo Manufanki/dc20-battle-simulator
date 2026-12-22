@@ -260,9 +260,7 @@ function zug(k, alle, runde, zufall, optionen, protokoll) {
   let ziel = waehleZiel(feinde);
   if (!ziel) return;
 
-  const plan = planeZug({ optionen: k.angriffe, ap, ac: ziel.profil.rk, rettung: ziel.profil.rettung ?? {},
-    zielAnzahl: feinde.filter(kaempft).length, platzFrei: g => platzFrei(k, g),
-    freieAngriffe: k.profil.freieAngriffe ?? 1, kosten: optionen.kosten, kritOption: optionen.kritOption });
+  const plan = gemerkterPlan(k, ap, ziel, feinde.filter(kaempft).length, optionen);
 
   let rest = ap;
   for (const schritt of plan.schritte) {
@@ -279,6 +277,32 @@ function zug(k, alle, runde, zufall, optionen, protokoll) {
     k.ausweichen = true;
     protokoll?.push({ runde, wer: k.profil.name, ereignis: "weichtAus" });
   }
+}
+
+/**
+ * Der Planer probiert alle Kombinationen aus und ist der teuerste Teil der Simulation. Sein Ergebnis hängt nur
+ * von wenigen Werten ab (AP, Ziel-RK, Rettungswürfe, Zahl der Ziele, freie Zauberplätze), die sich über viele
+ * Durchläufe wiederholen. Deshalb merkt sich jedes Profil seine Pläne (je Satz Stellschrauben und Kosten).
+ */
+const planSpeicher = new WeakMap();
+
+function gemerkterPlan(k, ap, ziel, zielAnzahl, optionen) {
+  let jeProfil = planSpeicher.get(k.profil);
+  if (!jeProfil) planSpeicher.set(k.profil, jeProfil = new Map());
+  const plaetze = Array.from({ length: 9 }, (_, i) => (platzFrei(k, i + 1) ? 1 : 0)).join("");
+  const rettung = ziel.profil.rettung ?? {};
+  const schluessel = [optionen.schadenWuerfelGegner ?? 0, optionen.angriffBonusGegner ?? 0, optionen.kritOption,
+    JSON.stringify(optionen.kosten), ap, ziel.profil.rk, JSON.stringify(rettung), zielAnzahl, plaetze].join("|");
+  let plan = jeProfil.get(schluessel);
+  if (!plan) {
+    const gefunden = planeZug({ optionen: k.angriffe, ap, ac: ziel.profil.rk, rettung, zielAnzahl,
+      platzFrei: g => platzFrei(k, g), freieAngriffe: k.profil.freieAngriffe ?? 1,
+      kosten: optionen.kosten, kritOption: optionen.kritOption });
+    // Optionen als Index speichern: jeder Durchlauf hat eigene (gleich gebaute) Angriffsobjekte.
+    plan = gefunden.schritte.map(s => ({ index: k.angriffe.indexOf(s.option), vorteil: s.vorteil, ap: s.ap }));
+    jeProfil.set(schluessel, plan);
+  }
+  return { schritte: plan.map(s => ({ option: k.angriffe[s.index], vorteil: s.vorteil, ap: s.ap })) };
 }
 
 function momentaufnahme(alle) {
