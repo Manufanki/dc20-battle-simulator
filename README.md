@@ -28,9 +28,12 @@ Arbeitet zusammen mit:
    Rettungswurf-SG). Mehr TP verlängern den Kampf, mehr Schaden oder Angriffsbonus machen ihn gefährlicher,
    ohne ihn zu verlängern. Weicht eine Stellschraube ab, zeigt das Fenster zum Vergleich das Ergebnis ohne Anpassung.
    Nach jeder Änderung (AP, Teilnehmer, Stellschrauben) erneut drücken.
-6. **TP übernehmen** setzt die TP der Gegner in diesem Kampf auf den gewählten Faktor (nach Rückfrage).
-   Das Original bleibt gespeichert; ×1 stellt es wieder her. Bei verknüpften Akteuren ändert sich der Akteur selbst.
-   Die Simulation rechnet immer vom Original aus, der Faktor wirkt also nie doppelt.
+6. **Auf Gegner anwenden** überträgt die gewählten Stellschrauben (TP, Schadenswürfel, Angriffsbonus / SG) nach
+   Rückfrage auf die Gegner im Kampf. Gerechnet wird immer vom Original aus, mehrfaches Anwenden addiert nichts auf;
+   TP ×1, Würfel ±0 und Bonus ±0 stellen das Original wieder her. Die Zusatzwürfel kommen auf den Schadensteil mit
+   dem größten Würfel, der Bonus auf den Trefferwurf, bei Rettungswurf-Zaubern auf den SG. Bei verknüpften Akteuren
+   ändert sich der Akteur selbst. Die Simulation rechnet immer vom Original aus, die Stellschrauben wirken also nie
+   doppelt. Öffnest du das Fenster neu, stehen die Regler auf dem zuletzt angewendeten Stand.
 
 Gelesen werden TP (Maximum und aktuell), RK, Initiative, Rettungswürfe, Zauberplätze, Waffen-Angriffe,
 Zaubertricks und Zauber (Angriff oder Rettungswurf, Fläche), Heilzauber und Heiltränke, *Schild*,

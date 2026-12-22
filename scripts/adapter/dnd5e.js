@@ -1,8 +1,10 @@
 /**
  * Liest dnd5e-Akteure (System 5.x) als Kampfprofil für den Simulationskern.
- * Der Akteur wird nur gelesen, nie geändert.
+ * Der Akteur wird nur gelesen, nie geändert. Mit „Auf Gegner anwenden“ veränderte Werte werden auf das
+ * Original zurückgerechnet (Flags `tpOriginal` und `angewendet`), damit die Regler nicht doppelt wirken.
  */
 import { zerlegeFormel, leseBonus, angriffeAusText } from "./formel.js";
+import { ohneAngewendet } from "./anwenden.js";
 
 export const MODULE_ID = "dc20-battle-simulator";
 
@@ -79,6 +81,9 @@ export function profilAusAkteur(actor, rahmen) {
     const istZaubertrick = istZauber && grad === 0;
     if (istZauber && SCHILD.test(item.name ?? "")) { schild = true; continue; }
     if (istZauber && item.system?.preparation?.mode === "prepared" && item.system?.preparation?.prepared === false) continue;
+    const angewendet = item.getFlag?.(MODULE_ID, "angewendet");
+    const original = (akt, eintrag) => ohneAngewendet(eintrag, angewendet, akt.id);
+    const ersterTeil = akt => angewendet?.original?.aktivitaeten?.[akt.id]?.parts?.[0] ?? akt.damage?.parts?.[0];
 
     for (const akt of aktivitaeten(item, "heal")) {
       const formel = zerlegeFormel(akt.labels?.damage?.[0]?.formula);
@@ -92,19 +97,19 @@ export function profilAusAkteur(actor, rahmen) {
       const bonus = leseBonus(akt.labels?.toHit);
       const schaden = schadenAus(akt);
       if (istZaubertrick) {
-        const teil = akt.damage?.parts?.[0];
+        const teil = ersterTeil(akt);
         const seiten = Number(teil?.denomination) * (Number(teil?.number) || 1);
-        if (seiten) zaubertricks.push({ name: item.name, art: "angriff", bonus, seiten, flach: schaden.flach });
+        if (seiten) zaubertricks.push(original(akt, { name: item.name, art: "angriff", bonus, seiten, flach: schaden.flach }));
         continue;
       }
       if (!schaden.wuerfelMax && !schaden.flach) continue;
       if (istZauber) {
-        zauber.push({ name: item.name, grad, ap: zauberAp(akt, item), art: "angriff", bonus, ...schaden });
+        zauber.push(original(akt, { name: item.name, grad, ap: zauberAp(akt, item), art: "angriff", bonus, ...schaden }));
         continue;
       }
       if ((akt.attack?.type?.value ?? "melee") === "melee") nahkampf = true;
-      angriffe.push({ name: akt.name && akt.name !== item.name ? `${item.name}: ${akt.name}` : item.name, bonus,
-        wuerfelMax: schaden.wuerfelMax, flach: schaden.flach, seiten: schaden.seiten });
+      angriffe.push(original(akt, { name: akt.name && akt.name !== item.name ? `${item.name}: ${akt.name}` : item.name, bonus,
+        wuerfelMax: schaden.wuerfelMax, flach: schaden.flach, seiten: schaden.seiten }));
     }
 
     if (!istZauber) continue;
@@ -114,11 +119,11 @@ export function profilAusAkteur(actor, rahmen) {
       const basis = { name: item.name, art: "rettung", sg: Number(akt.save?.dc?.value) || 10, rettung: rettungsAttribut(akt),
         halbBeiErfolg: akt.damage?.onSave === "half", ziele: zielAnzahl(akt, flaechenZiele) };
       if (istZaubertrick) {
-        const teil = akt.damage?.parts?.[0];
+        const teil = ersterTeil(akt);
         const seiten = Number(teil?.denomination) * (Number(teil?.number) || 1);
-        if (seiten) zaubertricks.push({ ...basis, seiten, flach: schaden.flach });
+        if (seiten) zaubertricks.push(original(akt, { ...basis, seiten, flach: schaden.flach }));
       } else {
-        zauber.push({ ...basis, grad, ap: zauberAp(akt, item), ...schaden });
+        zauber.push(original(akt, { ...basis, grad, ap: zauberAp(akt, item), ...schaden }));
       }
     }
   }

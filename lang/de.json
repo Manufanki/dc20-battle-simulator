@@ -71,11 +71,7 @@
         "Hinweis": "Wie viele Gegner ein Flächenzauber (Feuerball usw.) in der Simulation höchstens trifft. Ohne Karte ist das eine Schätzung."
       }
     },
-    "TpUebernehmen": "TP übernehmen",
-    "TpUebernehmenHinweis": "Setzt die TP der Gegner in diesem Kampf auf den gewählten Faktor (×1 stellt die ursprünglichen TP wieder her).",
-    "TpUebernehmenFrage": "TP von {anzahl} Gegnern auf ×{faktor} der ursprünglichen TP setzen? Mit ×1 stellst du das Original wieder her.",
-    "TpVerknuepft": "Achtung: {namen} sind mit einem Akteur verknüpft. Die Änderung gilt dann für den Akteur selbst, nicht nur für diesen Token.",
-    "TpUebernommen": "TP von {anzahl} Gegnern auf ×{faktor} gesetzt.",
+    "TpVerknuepft": "Achtung: {namen} sind mit einem Akteur verknüpft. Die Änderungen gelten dann für den Akteur selbst, nicht nur für diesen Token.",
     "SeiteHinweis": "Seite: {seite} ({quelle}). Klicken wechselt: automatisch → Gruppe → Gegner.",
     "Seite": {
       "gruppe": "Gruppe",
@@ -97,6 +93,10 @@
     "TpFaktorHinweis": "Mehr TP machen den Kampf zäher und länger.",
     "SchadenHinweis": "Zusätzliche Schadenswürfel je Angriff (Größe des größten Würfels, z. B. 1W8 → 2W8). Macht den Kampf gefährlicher, aber kürzer.",
     "AngriffHinweis": "Erhöht Trefferbonus und Rettungswurf-SG der Gegner. Mehr Treffer und mehr Heavy/Brutal Hits, ohne den Kampf zu verlängern.",
-    "Fehler": "Die Berechnung ist fehlgeschlagen: {fehler}"
+    "Fehler": "Die Berechnung ist fehlgeschlagen: {fehler}",
+    "Anwenden": "Auf Gegner anwenden",
+    "AnwendenHinweis": "Überträgt TP, Schadenswürfel und Angriffsbonus / SG auf die Gegner in diesem Kampf. Gerechnet wird immer vom Original aus; TP ×1, Würfel ±0 und Bonus ±0 stellen das Original wieder her.",
+    "AnwendenFrage": "Auf {anzahl} Gegner anwenden: {werte}? Gerechnet wird vom Original aus, mit ×1 / ±0 / ±0 stellst du es wieder her.",
+    "Angewendet": "Auf {anzahl} Gegner angewendet: {werte}."
   }
 }

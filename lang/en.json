@@ -71,11 +71,7 @@
         "Hinweis": "How many enemies an area spell (Fireball etc.) hits at most in the simulation. Without a map this is an estimate."
       }
     },
-    "TpUebernehmen": "Apply HP",
-    "TpUebernehmenHinweis": "Sets the HP of the enemies in this combat to the chosen multiplier (×1 restores the original HP).",
-    "TpUebernehmenFrage": "Set the HP of {anzahl} enemies to ×{faktor} of their original HP? ×1 restores the original.",
     "TpVerknuepft": "Warning: {namen} are linked to an actor. The change then applies to the actor itself, not only to this token.",
-    "TpUebernommen": "HP of {anzahl} enemies set to ×{faktor}.",
     "SeiteHinweis": "Side: {seite} ({quelle}). Click to cycle: automatic → party → enemies.",
     "Seite": {
       "gruppe": "party",
@@ -97,6 +93,10 @@
     "TpFaktorHinweis": "More HP makes the fight longer.",
     "SchadenHinweis": "Extra damage dice per attack (size of the largest die). More dangerous, shorter fight.",
     "AngriffHinweis": "Raises enemy attack bonus and save DC. More hits without making the fight longer.",
-    "Fehler": "Calculation failed: {fehler}"
+    "Fehler": "Calculation failed: {fehler}",
+    "Anwenden": "Apply to enemies",
+    "AnwendenHinweis": "Applies HP, damage dice and attack bonus / DC to the enemies in this combat, always from the original values; ×1 / ±0 / ±0 restores the original.",
+    "AnwendenFrage": "Apply to {anzahl} enemies: {werte}? Values are computed from the original; ×1 / ±0 / ±0 restores it.",
+    "Angewendet": "Applied to {anzahl} enemies: {werte}."
   }
 }

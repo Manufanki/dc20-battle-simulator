@@ -4,10 +4,11 @@
  * weicht eine davon vom Original ab, läuft zum Vergleich auch die unveränderte Begegnung.
  */
 import { MODULE_ID } from "../adapter/dnd5e.js";
-import { begegnungAusKampf, kostenAusEinstellungen } from "../adapter/kampf.js";
+import { begegnungAusKampf, kostenAusEinstellungen, seiteFuer } from "../adapter/kampf.js";
 import { einstufung } from "../kern/auswertung.js";
 import { rechne } from "../rechner.js";
 import { verlaufSvg } from "./diagramm.js";
+import { itemUpdate } from "../adapter/anwenden.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -31,13 +32,31 @@ export async function skaliereTp(actor, faktor) {
   });
 }
 
+/**
+ * Wendet alle drei Stellschrauben auf einen Akteur an: TP-Faktor, zusätzliche Schadenswürfel, Angriffsbonus / SG.
+ * Gerechnet wird immer vom Original aus; TP ×1, Würfel ±0, Bonus ±0 stellt das Original wieder her.
+ */
+export async function wendeAn(actor, { tp = 1, schaden = 0, angriff = 0 }) {
+  await skaliereTp(actor, tp);
+  const updates = [];
+  for (const item of actor.items ?? []) {
+    const dcWerte = Object.fromEntries(Array.from(item.system?.activities ?? [])
+      .filter(a => a.type === "save").map(a => [a.id, a.save?.dc?.value]));
+    const update = itemUpdate(item.toObject(), { schaden, angriff }, dcWerte);
+    if (update) updates.push({ _id: item.id, ...update });
+  }
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  if (tp === 1 && !schaden && !angriff) await actor.unsetFlag(MODULE_ID, "stellschrauben");
+  else await actor.setFlag(MODULE_ID, "stellschrauben", { tp, schaden, angriff });
+}
+
 export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "dc20bs-ergebnis",
     classes: ["dc20bs"],
     window: { title: "DC20BS.Titel", resizable: true },
     position: { width: 640, height: 720 },
-    actions: { neu: ErgebnisFenster.#neu, tpUebernehmen: ErgebnisFenster.#tpUebernehmen }
+    actions: { neu: ErgebnisFenster.#neu, anwenden: ErgebnisFenster.#anwenden }
   };
 
   static PARTS = { inhalt: { template: `modules/${MODULE_ID}/templates/ergebnis.hbs`, scrollable: [""] } };
@@ -45,6 +64,7 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Fenster für einen Kampf öffnen oder neu rechnen. */
   static async zeige(combat) {
     const fenster = foundry.applications.instances.get("dc20bs-ergebnis") ?? new ErgebnisFenster();
+    if (fenster.combat !== combat) fenster.#standAusKampf(combat);
     fenster.combat = combat;
     await fenster.berechne();
     return fenster;
@@ -90,30 +110,57 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.render();
   }
 
-  static async #neu() {
+  /** Regler auf den Stand setzen, der zuletzt auf die Gegner dieses Kampfs angewendet wurde (wenn alle gleich sind). */
+  #standAusKampf(combat) {
+    const staende = (combat?.combatants ?? []).filter(c => seiteFuer(c) === "gegner" && c.actor)
+      .map(c => c.actor.getFlag(MODULE_ID, "stellschrauben") ?? { tp: 1, schaden: 0, angriff: 0 });
+    const erster = staende[0] ?? { tp: 1, schaden: 0, angriff: 0 };
+    const gleich = staende.every(s => s.tp === erster.tp && s.schaden === erster.schaden && s.angriff === erster.angriff);
+    this.tpFaktor = gleich ? erster.tp : 1;
+    this.schadenWuerfel = gleich ? erster.schaden : 0;
+    this.angriffBonus = gleich ? erster.angriff : 0;
+  }
+
+  #leseRegler() {
     const wert = name => Number(this.element.querySelector(`select[name=${name}]`)?.value);
     this.tpFaktor = wert("tpFaktor") || 1;
     this.schadenWuerfel = wert("schadenWuerfel") || 0;
     this.angriffBonus = wert("angriffBonus") || 0;
+  }
+
+  static async #neu() {
+    this.#leseRegler();
     await this.berechne();
   }
 
-  /** Multipliziert die TP der Gegner in diesem Kampf mit dem gewählten Faktor (×1 stellt das Original wieder her). */
-  static async #tpUebernehmen() {
-    const regler = this.element.querySelector("select[name=tpFaktor]");
-    const faktor = Number(regler?.value) || 1;
+  /** Wendet TP, Schadenswürfel und Angriffsbonus / SG auf die Gegner in diesem Kampf an (vom Original aus gerechnet). */
+  static async #anwenden() {
+    this.#leseRegler();
+    const werte = { tp: this.tpFaktor, schaden: this.schadenWuerfel, angriff: this.angriffBonus };
     const gegner = (this.profile ?? []).filter(p => p.seite === "gegner")
       .map(p => this.combat?.combatants.get(p.id)).filter(c => c?.actor);
     if (!gegner.length) return;
     const verknuepft = gegner.filter(c => c.token?.actorLink).map(c => c.name);
+    const text = this.#stellschraubenText();
     const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: game.i18n.localize("DC20BS.TpUebernehmen") },
-      content: `<p>${game.i18n.format("DC20BS.TpUebernehmenFrage", { anzahl: gegner.length, faktor: faktor.toLocaleString("de-DE") })}</p>` +
+      window: { title: game.i18n.localize("DC20BS.Anwenden") },
+      content: `<p>${game.i18n.format("DC20BS.AnwendenFrage", { anzahl: gegner.length, werte: text })}</p>` +
         (verknuepft.length ? `<p class="dc20bs-warnung">${game.i18n.format("DC20BS.TpVerknuepft", { namen: verknuepft.join(", ") })}</p>` : "")
     });
     if (!ok) return;
-    for (const c of gegner) await skaliereTp(c.actor, faktor);
-    ui.notifications.info(game.i18n.format("DC20BS.TpUebernommen", { anzahl: gegner.length, faktor: faktor.toLocaleString("de-DE") }));
+    const fertig = new Set();
+    for (const c of gegner) {
+      if (fertig.has(c.actor)) continue; // mehrere Kampfteilnehmer desselben verknüpften Akteurs nur einmal
+      fertig.add(c.actor);
+      await wendeAn(c.actor, werte);
+    }
+    ui.notifications.info(game.i18n.format("DC20BS.Angewendet", { anzahl: gegner.length, werte: text }));
+  }
+
+  #stellschraubenText() {
+    const wuerfelText = n => n ? `+${n} ${game.i18n.localize(n === 1 ? "DC20BS.Wuerfel" : "DC20BS.WuerfelMehr")}` : "±0";
+    const bonusText = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0";
+    return `TP ×${this.tpFaktor.toLocaleString("de-DE")} · ${wuerfelText(this.schadenWuerfel)} ${game.i18n.localize("DC20BS.Schaden")} · ${bonusText(this.angriffBonus)} ${game.i18n.localize("DC20BS.Angriff")}`;
   }
 
   async _prepareContext() {
@@ -128,7 +175,7 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     const basis = {
       rechnet: this.rechnet, faktoren, wuerfelStufen, bonusStufen, uebersprungen: this.uebersprungen ?? [],
       tpFaktorText: String(this.tpFaktor), schadenWuerfelText: String(this.schadenWuerfel), angriffBonusText: String(this.angriffBonus),
-      stellschrauben: `TP ×${this.tpFaktor.toLocaleString("de-DE")} · ${wuerfelText(this.schadenWuerfel)} ${game.i18n.localize("DC20BS.Schaden")} · ${bonusText(this.angriffBonus)} ${game.i18n.localize("DC20BS.Angriff")}`
+      stellschrauben: this.#stellschraubenText()
     };
     if (!e) return basis;
     const letzte = e.verlauf.at(-1);
