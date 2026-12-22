@@ -37,8 +37,9 @@ export async function skaliereTp(actor, faktor) {
  * Wendet alle drei Stellschrauben auf einen Akteur an: TP-Faktor, zusätzliche Schadenswürfel, Angriffsbonus / SG.
  * Gerechnet wird immer vom Original aus; TP ×1, Würfel ±0, Bonus ±0 stellt das Original wieder her.
  */
-export async function wendeAn(actor, { tp = 1, schaden = 0, angriff = 0 }) {
+export async function wendeAn(actor, { tp = 1, schaden = 0, angriff = 0, rk = 0 }) {
   await skaliereTp(actor, tp);
+  await setzeRk(actor, rk);
   const updates = [];
   for (const item of actor.items ?? []) {
     const dcWerte = Object.fromEntries(Array.from(item.system?.activities ?? [])
@@ -47,8 +48,37 @@ export async function wendeAn(actor, { tp = 1, schaden = 0, angriff = 0 }) {
     if (update) updates.push({ _id: item.id, ...update });
   }
   if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-  if (tp === 1 && !schaden && !angriff) await actor.unsetFlag(MODULE_ID, "stellschrauben");
-  else await actor.setFlag(MODULE_ID, "stellschrauben", { tp, schaden, angriff });
+  if (tp === 1 && !schaden && !angriff && !rk) await actor.unsetFlag(MODULE_ID, "stellschrauben");
+  else await actor.setFlag(MODULE_ID, "stellschrauben", { tp, schaden, angriff, rk });
+}
+
+/**
+ * RK vom Original aus um `rk` ändern. Feste und natürliche RK (calc flat/natural) direkt im Wert `ac.flat`,
+ * sonst über einen aktiven Effekt auf `system.attributes.ac.bonus` (dnd5e rechnet ihn bei flat nicht mit).
+ * Das Original steht im Flag `rkAngewendet`; 0 stellt es wieder her.
+ */
+export async function setzeRk(actor, rk) {
+  const alt = actor.getFlag(MODULE_ID, "rkAngewendet");
+  if (!alt && !rk) return;
+  // erst zurück zum Original
+  if (alt?.art === "flat") await actor.update({ "system.attributes.ac.flat": alt.original });
+  const effekte = (actor.effects ?? []).filter(e => e.getFlag(MODULE_ID, "rk") !== undefined).map(e => e.id);
+  if (effekte.length) await actor.deleteEmbeddedDocuments("ActiveEffect", effekte);
+  if (!rk) return actor.unsetFlag(MODULE_ID, "rkAngewendet");
+
+  const ac = actor._source?.system?.attributes?.ac ?? {};
+  if (["flat", "natural"].includes(ac.calc) && Number.isFinite(Number(ac.flat))) {
+    const original = Number(ac.flat);
+    return actor.update({ "system.attributes.ac.flat": original + rk,
+      [`flags.${MODULE_ID}.rkAngewendet`]: { rk, art: "flat", original } });
+  }
+  await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: `${game.i18n.localize("DC20BS.Titel")}: ${game.i18n.localize("DC20BS.Rk")} ${rk > 0 ? "+" : ""}${rk}`,
+    img: "icons/svg/shield.svg",
+    changes: [{ key: "system.attributes.ac.bonus", mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(rk) }],
+    flags: { [MODULE_ID]: { rk } }
+  }]);
+  return actor.setFlag(MODULE_ID, "rkAngewendet", { rk, art: "effekt" });
 }
 
 export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -65,7 +95,8 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Fenster für einen Kampf öffnen oder neu rechnen. */
   static async zeige(combat) {
     const fenster = foundry.applications.instances.get("dc20bs-ergebnis") ?? new ErgebnisFenster();
-    if (fenster.combat !== combat) fenster.#standAusKampf(combat);
+    if (fenster.combat !== combat || !fenster.rendered) fenster.#standAusKampf(combat);
+    else fenster.#leseRegler(); // Knopf im Kampf-Tab: die Auswahl im offenen Fenster gilt
     fenster.combat = combat;
     await fenster.berechne();
     return fenster;
@@ -74,11 +105,15 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   tpFaktor = 1;
   schadenWuerfel = 0;
   angriffBonus = 0;
+  rkBonus = 0;
   ergebnis = null;
   vergleich = null;
   rechnet = false;
 
+  #lauf = 0;
+
   async berechne() {
+    const lauf = ++this.#lauf;
     this.rechnet = true;
     this.render({ force: true });
     const { profile, uebersprungen } = begegnungAusKampf(this.combat);
@@ -95,13 +130,19 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       kritOption: game.settings.get(MODULE_ID, "kritOption"),
       kosten: kostenAusEinstellungen()
     };
-    const angepasst = this.tpFaktor !== 1 || this.schadenWuerfel !== 0 || this.angriffBonus !== 0;
+    const angepasst = this.tpFaktor !== 1 || this.schadenWuerfel !== 0 || this.angriffBonus !== 0 || this.rkBonus !== 0;
+    const mit = { tp: this.tpFaktor, schaden: this.schadenWuerfel, angriff: this.angriffBonus, rk: this.rkBonus };
     try {
-      [this.ergebnis, this.vergleich] = await Promise.all([
-        rechne(profile, { ...basis, tpFaktorGegner: this.tpFaktor, schadenWuerfelGegner: this.schadenWuerfel, angriffBonusGegner: this.angriffBonus }),
+      const [ergebnis, vergleich] = await Promise.all([
+        rechne(profile, { ...basis, tpFaktorGegner: this.tpFaktor, schadenWuerfelGegner: this.schadenWuerfel, angriffBonusGegner: this.angriffBonus, rkBonusGegner: this.rkBonus }),
         angepasst ? rechne(profile, basis) : null
       ]);
+      if (lauf !== this.#lauf) return; // inzwischen neu gestartet: veraltetes Ergebnis verwerfen
+      this.ergebnis = ergebnis;
+      this.vergleich = vergleich;
+      this.gerechnetMit = mit;
     } catch (fehler) {
+      if (lauf !== this.#lauf) return;
       console.error("dc20-battle-simulator | Berechnung fehlgeschlagen", fehler);
       ui.notifications.error(game.i18n.format("DC20BS.Fehler", { fehler: String(fehler?.message ?? fehler) }));
       this.ergebnis = null;
@@ -114,12 +155,13 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Regler auf den Stand setzen, der zuletzt auf die Gegner dieses Kampfs angewendet wurde (wenn alle gleich sind). */
   #standAusKampf(combat) {
     const staende = (combat?.combatants ?? []).filter(c => seiteFuer(c) === "gegner" && c.actor)
-      .map(c => c.actor.getFlag(MODULE_ID, "stellschrauben") ?? { tp: 1, schaden: 0, angriff: 0 });
-    const erster = staende[0] ?? { tp: 1, schaden: 0, angriff: 0 };
-    const gleich = staende.every(s => s.tp === erster.tp && s.schaden === erster.schaden && s.angriff === erster.angriff);
+      .map(c => ({ tp: 1, schaden: 0, angriff: 0, rk: 0, ...(c.actor.getFlag(MODULE_ID, "stellschrauben") ?? {}) }));
+    const erster = staende[0] ?? { tp: 1, schaden: 0, angriff: 0, rk: 0 };
+    const gleich = staende.every(s => s.tp === erster.tp && s.schaden === erster.schaden && s.angriff === erster.angriff && s.rk === erster.rk);
     this.tpFaktor = gleich ? erster.tp : 1;
     this.schadenWuerfel = gleich ? erster.schaden : 0;
     this.angriffBonus = gleich ? erster.angriff : 0;
+    this.rkBonus = gleich ? erster.rk : 0;
   }
 
   #leseRegler() {
@@ -127,6 +169,7 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.tpFaktor = wert("tpFaktor") || 1;
     this.schadenWuerfel = wert("schadenWuerfel") || 0;
     this.angriffBonus = wert("angriffBonus") || 0;
+    this.rkBonus = wert("rkBonus") || 0;
   }
 
   static async #neu() {
@@ -137,7 +180,7 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Wendet TP, Schadenswürfel und Angriffsbonus / SG auf die Gegner in diesem Kampf an (vom Original aus gerechnet). */
   static async #anwenden() {
     this.#leseRegler();
-    const werte = { tp: this.tpFaktor, schaden: this.schadenWuerfel, angriff: this.angriffBonus };
+    const werte = { tp: this.tpFaktor, schaden: this.schadenWuerfel, angriff: this.angriffBonus, rk: this.rkBonus };
     // Nur NSCs: Spielercharaktere werden nie verändert, auch wenn sie als Gegner eingestellt sind.
     const gegner = (this.profile ?? []).filter(p => p.seite === "gegner")
       .map(p => this.combat?.combatants.get(p.id)).filter(c => c?.actor && c.actor.type !== "character");
@@ -157,12 +200,24 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       await wendeAn(c.actor, werte);
     }
     ui.notifications.info(game.i18n.format("DC20BS.Angewendet", { anzahl: gegner.length, werte: text }));
+    await this.berechne();
   }
 
   #stellschraubenText() {
     const wuerfelText = n => n ? `+${n} ${game.i18n.localize(n === 1 ? "DC20BS.Wuerfel" : "DC20BS.WuerfelMehr")}` : "±0";
     const bonusText = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0";
-    return `TP ×${this.tpFaktor.toLocaleString("de-DE")} · ${wuerfelText(this.schadenWuerfel)} ${game.i18n.localize("DC20BS.Schaden")} · ${bonusText(this.angriffBonus)} ${game.i18n.localize("DC20BS.Angriff")}`;
+    return `TP ×${this.tpFaktor.toLocaleString("de-DE")} · ${wuerfelText(this.schadenWuerfel)} ${game.i18n.localize("DC20BS.Schaden")} · ${bonusText(this.angriffBonus)} ${game.i18n.localize("DC20BS.Angriff")} · ${bonusText(this.rkBonus)} ${game.i18n.localize("DC20BS.Rk")}`;
+  }
+
+  /** Jede Änderung an einer Stellschraube rechnet sofort neu. */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    for (const auswahl of this.element.querySelectorAll(".dc20bs-regler select")) {
+      auswahl.addEventListener("change", () => {
+        this.#leseRegler();
+        this.berechne();
+      });
+    }
   }
 
   async _prepareContext() {
@@ -174,20 +229,36 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     const bonusText = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0";
     const wuerfelStufen = liste([0, 1, 2, 3], wuerfelText);
     const bonusStufen = liste([-2, -1, 0, 1, 2, 3, 4], bonusText);
+    const rkStufen = liste([-2, -1, 0, 1, 2, 3, 4], bonusText);
     const basis = {
-      rechnet: this.rechnet, faktoren, wuerfelStufen, bonusStufen, uebersprungen: this.uebersprungen ?? [],
+      rechnet: this.rechnet, faktoren, wuerfelStufen, bonusStufen, rkStufen, rkBonusText: String(this.rkBonus), uebersprungen: this.uebersprungen ?? [],
       tpFaktorText: String(this.tpFaktor), schadenWuerfelText: String(this.schadenWuerfel), angriffBonusText: String(this.angriffBonus),
       stellschrauben: this.#stellschraubenText()
     };
     if (!e) return basis;
     const letzte = e.verlauf.at(-1);
-    const kaempfer = this.profile.map((p, i) => ({
+    // Wirksame Werte so, wie gerechnet wurde; bei Gegnern mit Änderung das Original in Klammern.
+    const mit = this.gerechnetMit ?? { tp: 1, schaden: 0, angriff: 0, rk: 0 };
+    const mitOriginal = (wert, original) => (wert === original ? String(wert) : `${wert} (${original})`);
+    const plus = n => (n >= 0 ? `+${n}` : `−${-n}`);
+    const bestBonus = p => {
+      const boni = [...p.angriffe, ...p.zaubertricks, ...(p.zauber ?? [])].filter(a => a.art !== "rettung" && a.bonus !== undefined).map(a => a.bonus);
+      return boni.length ? Math.max(...boni) : null;
+    };
+    const kaempfer = this.profile.map((p, i) => {
+      const gegner = p.seite === "gegner";
+      const tp = gegner ? Math.max(1, Math.round(p.tp * mit.tp)) : p.tp;
+      const rk = gegner ? p.rk + mit.rk : p.rk;
+      const bonus = bestBonus(p);
+      const bonusWirksam = bonus === null ? null : bonus + (gegner ? mit.angriff : 0);
+      return {
       name: p.name,
       bild: p.bild,
       seite: p.seite,
       ap: p.apMax,
-      tp: p.tp,
-      rk: p.rk,
+      tp: mitOriginal(tp, p.tp),
+      rk: mitOriginal(rk, p.rk),
+      angriff: bonusWirksam === null ? "–" : (bonusWirksam === bonus ? plus(bonus) : `${plus(bonusWirksam)} (${plus(bonus)})`),
       frei: p.freieAngriffe,
       deathsDoor: p.deathsDoor,
       angriffe: [...p.angriffe, ...p.zaubertricks, ...(p.zauber ?? []), ...(p.heilung ?? [])].map(a => a.name).join(", ") || "–",
@@ -195,7 +266,8 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       tpEnde: zahl(letzte.kaempfer[i].tp),
       dd: prozent(e.verlauf.reduce((m, r) => Math.max(m, r.kaempfer[i].deathsDoor), 0)),
       tot: prozent(letzte.kaempfer[i].tot)
-    }));
+    };
+    });
     return {
       ...basis,
       ergebnis: true,

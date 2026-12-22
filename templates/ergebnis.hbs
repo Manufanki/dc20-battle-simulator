@@ -19,20 +19,20 @@
 
   <h3>{{localize "DC20BS.Gruppe"}}</h3>
   <table class="dc20bs-tabelle">
-    <thead><tr><th>{{localize "DC20BS.Spalte.Name"}}</th><th>AP</th><th>TP</th><th>RK</th><th>{{localize "DC20BS.Spalte.Frei"}}</th><th>{{localize "DC20BS.Spalte.Schaden"}}</th><th>{{localize "DC20BS.Spalte.DeathsDoor"}}</th><th>{{localize "DC20BS.Spalte.Tot"}}</th></tr></thead>
+    <thead><tr><th>{{localize "DC20BS.Spalte.Name"}}</th><th>AP</th><th>TP</th><th>RK</th><th>{{localize "DC20BS.Spalte.Angriff"}}</th><th>{{localize "DC20BS.Spalte.Frei"}}</th><th>{{localize "DC20BS.Spalte.Schaden"}}</th><th>{{localize "DC20BS.Spalte.DeathsDoor"}}</th><th>{{localize "DC20BS.Spalte.Tot"}}</th></tr></thead>
     <tbody>
       {{#each gruppe}}
-      <tr title="{{angriffe}}"><td>{{name}}</td><td>{{ap}}</td><td>{{tp}}</td><td>{{rk}}</td><td>{{frei}}</td><td>{{schadenJeRunde}}</td><td>{{dd}}</td><td>{{tot}}</td></tr>
+      <tr title="{{angriffe}}"><td>{{name}}</td><td>{{ap}}</td><td>{{tp}}</td><td>{{rk}}</td><td>{{angriff}}</td><td>{{frei}}</td><td>{{schadenJeRunde}}</td><td>{{dd}}</td><td>{{tot}}</td></tr>
       {{/each}}
     </tbody>
   </table>
 
   <h3>{{localize "DC20BS.Gegner"}}</h3>
   <table class="dc20bs-tabelle">
-    <thead><tr><th>{{localize "DC20BS.Spalte.Name"}}</th><th>AP</th><th>TP</th><th>RK</th><th>{{localize "DC20BS.Spalte.Frei"}}</th><th>{{localize "DC20BS.Spalte.Schaden"}}</th><th>{{localize "DC20BS.Spalte.TpEnde"}}</th><th>{{localize "DC20BS.Spalte.Tot"}}</th></tr></thead>
+    <thead><tr><th>{{localize "DC20BS.Spalte.Name"}}</th><th>AP</th><th>TP</th><th>RK</th><th>{{localize "DC20BS.Spalte.Angriff"}}</th><th>{{localize "DC20BS.Spalte.Frei"}}</th><th>{{localize "DC20BS.Spalte.Schaden"}}</th><th>{{localize "DC20BS.Spalte.TpEnde"}}</th><th>{{localize "DC20BS.Spalte.Tot"}}</th></tr></thead>
     <tbody>
       {{#each gegner}}
-      <tr title="{{angriffe}}"><td>{{name}}{{#if deathsDoor}} <i class="fa-solid fa-heart-pulse"></i>{{/if}}</td><td>{{ap}}</td><td>{{tp}}</td><td>{{rk}}</td><td>{{frei}}</td><td>{{schadenJeRunde}}</td><td>{{tpEnde}}</td><td>{{tot}}</td></tr>
+      <tr title="{{angriffe}}"><td>{{name}}{{#if deathsDoor}} <i class="fa-solid fa-heart-pulse"></i>{{/if}}</td><td>{{ap}}</td><td>{{tp}}</td><td>{{rk}}</td><td>{{angriff}}</td><td>{{frei}}</td><td>{{schadenJeRunde}}</td><td>{{tpEnde}}</td><td>{{tot}}</td></tr>
       {{/each}}
     </tbody>
   </table>
@@ -44,6 +44,7 @@
     <label data-tooltip="{{localize "DC20BS.TpFaktorHinweis"}}">{{localize "DC20BS.TpFaktor"}} <select name="tpFaktor">{{selectOptions faktoren selected=tpFaktorText}}</select></label>
     <label data-tooltip="{{localize "DC20BS.SchadenHinweis"}}">{{localize "DC20BS.SchadenWuerfel"}} <select name="schadenWuerfel">{{selectOptions wuerfelStufen selected=schadenWuerfelText}}</select></label>
     <label data-tooltip="{{localize "DC20BS.AngriffHinweis"}}">{{localize "DC20BS.AngriffBonus"}} <select name="angriffBonus">{{selectOptions bonusStufen selected=angriffBonusText}}</select></label>
+    <label data-tooltip="{{localize "DC20BS.RkHinweis"}}">{{localize "DC20BS.Rk"}} <select name="rkBonus">{{selectOptions rkStufen selected=rkBonusText}}</select></label>
   </div>
   <div class="dc20bs-regler">
     <button type="button" data-action="neu"><i class="fa-solid fa-rotate"></i> {{localize "DC20BS.Berechnen"}}</button>

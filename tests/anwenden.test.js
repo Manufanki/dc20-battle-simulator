@@ -79,3 +79,9 @@ test("Simulation liest nach dem Anwenden die Originalwerte", () => {
   assert.deepEqual(ohneAngewendet({ sg: 17, art: "rettung", wuerfelMax: 54, durchschnitt: 31.5 }, { schaden: 1, angriff: 2, ziele: { s1: 6 } }, "s1"),
     { sg: 15, art: "rettung", wuerfelMax: 48, durchschnitt: 28 });
 });
+
+test("Simulation liest bei angewendeter RK das Original", () => {
+  const akteur = { name: "Ork", type: "npc", system: { attributes: { hp: { max: 15, value: 15 }, ac: { value: 16 } } }, items: [],
+    getFlag: (_, schluessel) => (schluessel === "rkAngewendet" ? { rk: 3, art: "flat", original: 13 } : undefined) };
+  assert.equal(profilAusAkteur(akteur, { id: "o", seite: "gegner", apMax: 4 }).rk, 13);
+});

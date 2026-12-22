@@ -26,6 +26,9 @@ test("Stellschrauben: TP verlängern, Schaden und Angriff machen schwerer ohne z
   const tp = lauf({ tpFaktorGegner: 1.5 });
   const schaden = lauf({ schadenWuerfelGegner: 1 });
   const angriff = lauf({ angriffBonusGegner: 3 });
+  const ruestung = lauf({ rkBonusGegner: 3 });
+  assert.ok(ruestung.siegGruppe < basis.siegGruppe, "mehr RK: schwerer");
+  assert.ok(ruestung.runden.median >= basis.runden.median, "mehr RK: nicht kürzer");
   assert.ok(tp.runden.median >= basis.runden.median, "mehr TP: nicht kürzer");
   assert.ok(tp.siegGruppe < basis.siegGruppe);
   assert.ok(schaden.siegGruppe < basis.siegGruppe);

@@ -30,7 +30,8 @@
       "Schaden": "Damage/round",
       "DeathsDoor": "Death's Door",
       "Tot": "dead",
-      "TpEnde": "HP at end"
+      "TpEnde": "HP at end",
+      "Angriff": "Attack"
     },
     "TpBasis": "Enemy HP multiplied by",
     "Laeufe": "runs",
@@ -97,6 +98,8 @@
     "Anwenden": "Apply to enemies",
     "AnwendenHinweis": "Applies HP, damage dice and attack bonus / DC to the enemies in this combat, always from the original values; ×1 / ±0 / ±0 restores the original.",
     "AnwendenFrage": "Apply to {anzahl} enemies: {werte}? Values are computed from the original; ×1 / ±0 / ±0 restores it.",
-    "Angewendet": "Applied to {anzahl} enemies: {werte}."
+    "Angewendet": "Applied to {anzahl} enemies: {werte}.",
+    "Rk": "AC",
+    "RkHinweis": "Raises enemy armor class. The party hits less often: harder and somewhat longer fights."
   }
 }

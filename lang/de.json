@@ -30,7 +30,8 @@
       "Schaden": "Schaden/Runde",
       "DeathsDoor": "Death's Door",
       "Tot": "tot",
-      "TpEnde": "TP am Ende"
+      "TpEnde": "TP am Ende",
+      "Angriff": "Angriff"
     },
     "TpBasis": "TP der Gegner mit Faktor",
     "Laeufe": "Durchläufe",
@@ -97,6 +98,8 @@
     "Anwenden": "Auf Gegner anwenden",
     "AnwendenHinweis": "Überträgt TP, Schadenswürfel und Angriffsbonus / SG auf die Gegner in diesem Kampf. Gerechnet wird immer vom Original aus; TP ×1, Würfel ±0 und Bonus ±0 stellen das Original wieder her.",
     "AnwendenFrage": "Auf {anzahl} Gegner anwenden: {werte}? Gerechnet wird vom Original aus, mit ×1 / ±0 / ±0 stellst du es wieder her.",
-    "Angewendet": "Auf {anzahl} Gegner angewendet: {werte}."
+    "Angewendet": "Auf {anzahl} Gegner angewendet: {werte}.",
+    "Rk": "RK",
+    "RkHinweis": "Erhöht die Rüstungsklasse der Gegner. Die Gruppe trifft seltener: der Kampf wird schwerer und etwas länger."
   }
 }

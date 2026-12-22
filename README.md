@@ -24,14 +24,18 @@ Arbeitet zusammen mit:
    (≈ Median der Runden, „meist“ = 10. bis 90. Perzentil), Death's-Door- und Todesrisiko, den TP-Verlauf je Seite,
    Werte je Kreatur und einen Beispielkampf.
    **Stellschrauben der Gegner:** Monster-TP (×0,75 bis ×2), Schadenswürfel (+1 bis +3 Würfel in der Größe des
-   größten Schadenswürfels, z. B. 1W8 → 2W8) und Angriffsbonus / SG (−2 bis +4, gilt für Trefferwurf und
-   Rettungswurf-SG). Mehr TP verlängern den Kampf, mehr Schaden oder Angriffsbonus machen ihn gefährlicher,
-   ohne ihn zu verlängern. Weicht eine Stellschraube ab, zeigt das Fenster zum Vergleich das Ergebnis ohne Anpassung.
-   Nach jeder Änderung (AP, Teilnehmer, Stellschrauben) erneut drücken.
-6. **Auf Gegner anwenden** überträgt die gewählten Stellschrauben (TP, Schadenswürfel, Angriffsbonus / SG) nach
+   größten Schadenswürfels, z. B. 1W8 → 2W8), Angriffsbonus / SG (−2 bis +4, gilt für Trefferwurf und
+   Rettungswurf-SG) und RK (−2 bis +4). Mehr TP verlängern den Kampf, mehr Schaden oder Angriffsbonus machen ihn
+   gefährlicher, ohne ihn zu verlängern; mehr RK macht ihn schwerer und etwas länger. Jede Änderung an einer
+   Stellschraube rechnet sofort neu. Die Gegner-Tabelle zeigt die wirksamen Werte, geänderte mit dem Original in
+   Klammern, z. B. „11 (7)“. Weicht eine Stellschraube ab, zeigt das Fenster zum Vergleich das Ergebnis ohne Anpassung.
+   Nach Änderungen im Kampf (AP, Teilnehmer) erneut drücken; die Auswahl im offenen Fenster bleibt dabei erhalten.
+6. **Auf Gegner anwenden** überträgt die gewählten Stellschrauben (TP, Schadenswürfel, Angriffsbonus / SG, RK) nach
    Rückfrage auf die Gegner im Kampf. Gerechnet wird immer vom Original aus, mehrfaches Anwenden addiert nichts auf;
    TP ×1, Würfel ±0 und Bonus ±0 stellen das Original wieder her. Die Zusatzwürfel kommen auf den Schadensteil mit
-   dem größten Würfel, der Bonus auf den Trefferwurf, bei Rettungswurf-Zaubern auf den SG. Bei verknüpften Akteuren
+   dem größten Würfel, der Bonus auf den Trefferwurf, bei Rettungswurf-Zaubern auf den SG. Die RK ändert bei fester
+   und natürlicher RK den Wert selbst, sonst setzt sie einen aktiven Effekt „RK +N“. Spielercharaktere werden nie
+   verändert. Bei verknüpften Akteuren
    ändert sich der Akteur selbst. Die Simulation rechnet immer vom Original aus, die Stellschrauben wirken also nie
    doppelt. Öffnest du das Fenster neu, stehen die Regler auf dem zuletzt angewendeten Stand.
 

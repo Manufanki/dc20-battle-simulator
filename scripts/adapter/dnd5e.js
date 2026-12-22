@@ -143,7 +143,7 @@ export function profilAusAkteur(actor, rahmen) {
     name: actor.name,
     seite: rahmen.seite,
     ...trefferpunkte(actor),
-    rk: Number(sys.attributes?.ac?.value) || 10,
+    rk: (Number(sys.attributes?.ac?.value) || 10) - (Number(actor.getFlag?.(MODULE_ID, "rkAngewendet")?.rk) || 0),
     ini: Number(sys.attributes?.init?.total ?? sys.attributes?.init?.mod) || 0,
     apMax: rahmen.apMax,
     stufe: Number(sys.details?.level ?? sys.attributes?.spell?.level) || 1,

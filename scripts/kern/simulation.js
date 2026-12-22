@@ -39,6 +39,7 @@ export const STANDARD_OPTIONEN = Object.freeze({
   tpFaktorGegner: 1,
   schadenWuerfelGegner: 0, // Stellschraube: zusätzliche Schadenswürfel je Angriff der Gegner
   angriffBonusGegner: 0,   // Stellschraube: Angriffsbonus und Rettungswurf-SG der Gegner
+  rkBonusGegner: 0,        // Stellschraube: Rüstungsklasse der Gegner
   kosten: STANDARD_KOSTEN,
   kritOption: "maximal",
   bewegenInRunde1: true,
@@ -88,6 +89,7 @@ function erzeugeKaempfer(profil, optionen) {
   const faktor = gegner ? optionen.tpFaktorGegner : 1;
   const wuerfel = gegner ? optionen.schadenWuerfelGegner ?? 0 : 0;
   const bonus = gegner ? optionen.angriffBonusGegner ?? 0 : 0;
+  const rk = profil.rk + (gegner ? optionen.rkBonusGegner ?? 0 : 0);
   const tpMax = Math.max(1, Math.round(profil.tp * faktor));
   const start = Math.min(profil.tpStart ?? profil.tp, profil.tp);
   return {
@@ -96,6 +98,7 @@ function erzeugeKaempfer(profil, optionen) {
     heilung: (profil.heilung ?? []).map(h => ({ ...h, rest: h.anzahl ?? Infinity })),
     plaetze: { ...(profil.plaetze ?? {}) },
     tpMax,
+    rk,
     tp: Math.max(1, Math.round(start * faktor)),
     erschoepfung: 0,
     zustand: "aktiv", // aktiv | deathsDoor | bewusstlos | tot
@@ -152,9 +155,9 @@ function nimmTreffer(ziel, grad, schaden) {
 
 /** Reaktion *Schild*: wandelt einen knappen Treffer in einen Fehlschlag, kostet 1 AP aus dem nächsten Zug. */
 function versucheSchild(ziel, w20, bonus) {
-  if (ziel.schildAktiv) return gradAusWurf(w20, bonus, ziel.profil.rk + SCHILD_RK);
+  if (ziel.schildAktiv) return gradAusWurf(w20, bonus, ziel.rk + SCHILD_RK);
   if (!ziel.profil.schild || ziel.zustand !== "aktiv" || ziel.geliehen > 0 || w20 === 20) return null;
-  const mitSchild = gradAusWurf(w20, bonus, ziel.profil.rk + SCHILD_RK);
+  const mitSchild = gradAusWurf(w20, bonus, ziel.rk + SCHILD_RK);
   if (mitSchild.hit || !nimmPlatz(ziel, 1)) return null;
   ziel.geliehen = 1;
   ziel.schildAktiv = true;
@@ -188,7 +191,7 @@ function fuehreAngriffAus(k, schritt, ziel, zufall, optionen, runde, protokoll) 
   let vorteil = schritt.vorteil;
   if (ziel.ausweichen) { vorteil -= 1; ziel.ausweichen = false; }
   const w20 = wuerfleW20(zufall, vorteil);
-  let { degree, hit } = gradAusWurf(w20, opt.bonus, ziel.profil.rk);
+  let { degree, hit } = gradAusWurf(w20, opt.bonus, ziel.rk);
   let schild = false;
   if (hit) {
     const mitSchild = versucheSchild(ziel, w20, opt.bonus);
@@ -292,10 +295,10 @@ function gemerkterPlan(k, ap, ziel, zielAnzahl, optionen) {
   const plaetze = Array.from({ length: 9 }, (_, i) => (platzFrei(k, i + 1) ? 1 : 0)).join("");
   const rettung = ziel.profil.rettung ?? {};
   const schluessel = [optionen.schadenWuerfelGegner ?? 0, optionen.angriffBonusGegner ?? 0, optionen.kritOption,
-    JSON.stringify(optionen.kosten), ap, ziel.profil.rk, JSON.stringify(rettung), zielAnzahl, plaetze].join("|");
+    JSON.stringify(optionen.kosten), ap, ziel.rk, JSON.stringify(rettung), zielAnzahl, plaetze].join("|");
   let plan = jeProfil.get(schluessel);
   if (!plan) {
-    const gefunden = planeZug({ optionen: k.angriffe, ap, ac: ziel.profil.rk, rettung, zielAnzahl,
+    const gefunden = planeZug({ optionen: k.angriffe, ap, ac: ziel.rk, rettung, zielAnzahl,
       platzFrei: g => platzFrei(k, g), freieAngriffe: k.profil.freieAngriffe ?? 1,
       kosten: optionen.kosten, kritOption: optionen.kritOption });
     // Optionen als Index speichern: jeder Durchlauf hat eigene (gleich gebaute) Angriffsobjekte.
