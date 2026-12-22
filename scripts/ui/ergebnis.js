@@ -111,13 +111,17 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext() {
     const e = this.ergebnis;
-    const faktoren = Object.fromEntries([0.75, 1, 1.25, 1.5, 1.75, 2].map(f => [String(f), `×${f.toLocaleString("de-DE")}`]));
-    const wuerfelStufen = Object.fromEntries([0, 1, 2, 3].map(n => [String(n), n ? `+${n} ${game.i18n.localize(n === 1 ? "DC20BS.Wuerfel" : "DC20BS.WuerfelMehr")}` : "±0"]));
-    const bonusStufen = Object.fromEntries([-2, -1, 0, 1, 2, 3, 4].map(n => [String(n), n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0"]));
+    // Als Liste, nicht als Objekt: Objekte sortieren Zahlenschlüssel um (×1 vor ×0,75, −2 ganz unten).
+    const liste = (werte, text) => werte.map(v => ({ value: String(v), label: text(v) }));
+    const faktoren = liste([0.75, 1, 1.25, 1.5, 1.75, 2], f => `×${f.toLocaleString("de-DE")}`);
+    const wuerfelText = n => n ? `+${n} ${game.i18n.localize(n === 1 ? "DC20BS.Wuerfel" : "DC20BS.WuerfelMehr")}` : "±0";
+    const bonusText = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0";
+    const wuerfelStufen = liste([0, 1, 2, 3], wuerfelText);
+    const bonusStufen = liste([-2, -1, 0, 1, 2, 3, 4], bonusText);
     const basis = {
       rechnet: this.rechnet, faktoren, wuerfelStufen, bonusStufen, uebersprungen: this.uebersprungen ?? [],
       tpFaktorText: String(this.tpFaktor), schadenWuerfelText: String(this.schadenWuerfel), angriffBonusText: String(this.angriffBonus),
-      stellschrauben: `TP ×${this.tpFaktor.toLocaleString("de-DE")} · ${wuerfelStufen[this.schadenWuerfel]} ${game.i18n.localize("DC20BS.Schaden")} · ${bonusStufen[this.angriffBonus]} ${game.i18n.localize("DC20BS.Angriff")}`
+      stellschrauben: `TP ×${this.tpFaktor.toLocaleString("de-DE")} · ${wuerfelText(this.schadenWuerfel)} ${game.i18n.localize("DC20BS.Schaden")} · ${bonusText(this.angriffBonus)} ${game.i18n.localize("DC20BS.Angriff")}`
     };
     if (!e) return basis;
     const letzte = e.verlauf.at(-1);
