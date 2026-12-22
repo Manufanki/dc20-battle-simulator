@@ -32,3 +32,14 @@ test("Stellschrauben: TP verlängern, Schaden und Angriff machen schwerer ohne z
   assert.ok(angriff.siegGruppe < basis.siegGruppe);
   assert.ok(schaden.runden.median <= tp.runden.median, "mehr Schaden: nicht länger als mehr TP");
 });
+
+test("Planer: Kosten 0 oder ungültig führen nicht zur Endlosschleife", async () => {
+  const { planeZug } = await import("../scripts/kern/planer.js");
+  const optionen = [{ name: "Axt", bonus: 5, wuerfelMax: 12, flach: 3 }, { name: "Trick", ap: 0, bonus: 5, wuerfelMax: 10, flach: 0 }];
+  for (const kosten of [{ angriff: 0, vorteil: 0 }, { angriff: "1", vorteil: NaN }, { angriff: -1, vorteil: 1 }]) {
+    const plan = planeZug({ optionen, ap: 4, ac: 13, kosten });
+    assert.ok(plan.schritte.length <= 4);
+    assert.ok(plan.schritte.every(s => s.ap >= 1));
+  }
+  assert.ok(planeZug({ optionen, ap: Infinity, ac: 13 }).schritte.length <= 12);
+});

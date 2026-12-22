@@ -9,6 +9,7 @@ const AP_MODUL = "dc20-action-points";
 function einstellung(modul, schluessel, standard) {
   try {
     const wert = game.settings.get(modul, schluessel);
+    if (typeof standard === "number") return Number.isFinite(Number(wert)) ? Number(wert) : standard;
     return wert ?? standard;
   } catch {
     return standard;
@@ -23,7 +24,8 @@ export function apMaxFuer(combatant) {
 
 /** Kosten aus den Einstellungen von dc20-action-points (Vorteil = Kosten mit Vorteil minus Angriff). */
 export function kostenAusEinstellungen() {
-  const angriff = einstellung(AP_MODUL, "actionCost", 1);
+  // Ein Angriff kostet in der Simulation mindestens 1 AP (mit 0 gäbe es unendlich viele Angriffe je Zug).
+  const angriff = Math.max(1, einstellung(AP_MODUL, "actionCost", 1));
   const mitVorteil = einstellung(AP_MODUL, "advantageCost", angriff + 1);
   return {
     angriff,

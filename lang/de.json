@@ -96,6 +96,7 @@
     "AngriffBonus": "Angriffsbonus / SG",
     "TpFaktorHinweis": "Mehr TP machen den Kampf zäher und länger.",
     "SchadenHinweis": "Zusätzliche Schadenswürfel je Angriff (Größe des größten Würfels, z. B. 1W8 → 2W8). Macht den Kampf gefährlicher, aber kürzer.",
-    "AngriffHinweis": "Erhöht Trefferbonus und Rettungswurf-SG der Gegner. Mehr Treffer und mehr Heavy/Brutal Hits, ohne den Kampf zu verlängern."
+    "AngriffHinweis": "Erhöht Trefferbonus und Rettungswurf-SG der Gegner. Mehr Treffer und mehr Heavy/Brutal Hits, ohne den Kampf zu verlängern.",
+    "Fehler": "Die Berechnung ist fehlgeschlagen: {fehler}"
   }
 }

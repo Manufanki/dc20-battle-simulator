@@ -5,6 +5,8 @@
 import { erwarteterSchaden, erwarteterRettungsSchaden } from "./erwartung.js";
 import { nachteilFuer } from "../regeln/penalty.js";
 
+export const MAX_AP = 12;
+
 export const STANDARD_KOSTEN = Object.freeze({
   angriff: 1,   // Angreifen (Wiki: dc20-action-points.md)
   bewegen: 1,   // Bewegen
@@ -29,6 +31,11 @@ export const STANDARD_KOSTEN = Object.freeze({
  */
 export function planeZug({ optionen, ap, ac, rettung = {}, zielAnzahl = 1, platzFrei = () => true,
   freieAngriffe = 1, kosten = STANDARD_KOSTEN, kritOption = "maximal" }) {
+  // Schutz vor Endlosschleifen: jede Aktion kostet mindestens 1 AP, höchstens MAX_AP AP werden geplant.
+  // (Mit 0 AP Kosten, etwa durch eine Einstellung „Angriff kostet 0 AP“, würde die Suche nie enden.)
+  const kostet = wert => (Number.isFinite(Number(wert)) && Number(wert) >= 1 ? Number(wert) : 1);
+  kosten = { ...kosten, angriff: kostet(kosten.angriff), vorteil: kostet(kosten.vorteil) };
+  ap = Math.min(MAX_AP, Math.max(0, Math.floor(Number(ap) || 0)));
   const nutzbar = optionen.filter(o => !(o.grad > 0) || platzFrei(o.grad));
   const cache = new Map();
   const wert = (opt, vorteil) => {
@@ -46,7 +53,7 @@ export function planeZug({ optionen, ap, ac, rettung = {}, zielAnzahl = 1, platz
     if (summe > bester.schaden + 1e-9) bester = { schaden: summe, schritte: [...schritte] };
     for (const opt of nutzbar) {
       if (opt.grad > 0 && benutzt.has(opt)) continue;
-      const basis = opt.ap ?? kosten.angriff;
+      const basis = opt.ap === undefined ? kosten.angriff : kostet(opt.ap);
       if (opt.art === "rettung") {
         if (basis > rest) continue;
         schritte.push({ option: opt, vorteil: 0, ap: basis });

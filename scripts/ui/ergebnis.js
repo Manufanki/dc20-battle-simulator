@@ -75,10 +75,17 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       kosten: kostenAusEinstellungen()
     };
     const angepasst = this.tpFaktor !== 1 || this.schadenWuerfel !== 0 || this.angriffBonus !== 0;
-    [this.ergebnis, this.vergleich] = await Promise.all([
-      rechne(profile, { ...basis, tpFaktorGegner: this.tpFaktor, schadenWuerfelGegner: this.schadenWuerfel, angriffBonusGegner: this.angriffBonus }),
-      angepasst ? rechne(profile, basis) : null
-    ]);
+    try {
+      [this.ergebnis, this.vergleich] = await Promise.all([
+        rechne(profile, { ...basis, tpFaktorGegner: this.tpFaktor, schadenWuerfelGegner: this.schadenWuerfel, angriffBonusGegner: this.angriffBonus }),
+        angepasst ? rechne(profile, basis) : null
+      ]);
+    } catch (fehler) {
+      console.error("dc20-battle-simulator | Berechnung fehlgeschlagen", fehler);
+      ui.notifications.error(game.i18n.format("DC20BS.Fehler", { fehler: String(fehler?.message ?? fehler) }));
+      this.ergebnis = null;
+      this.vergleich = null;
+    }
     this.rechnet = false;
     return this.render();
   }

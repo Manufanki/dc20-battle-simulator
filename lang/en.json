@@ -96,6 +96,7 @@
     "AngriffBonus": "Attack bonus / DC",
     "TpFaktorHinweis": "More HP makes the fight longer.",
     "SchadenHinweis": "Extra damage dice per attack (size of the largest die). More dangerous, shorter fight.",
-    "AngriffHinweis": "Raises enemy attack bonus and save DC. More hits without making the fight longer."
+    "AngriffHinweis": "Raises enemy attack bonus and save DC. More hits without making the fight longer.",
+    "Fehler": "Calculation failed: {fehler}"
   }
 }
