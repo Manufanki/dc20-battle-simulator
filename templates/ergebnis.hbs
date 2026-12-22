@@ -1,0 +1,65 @@
+<section class="dc20bs-inhalt">
+  {{#if rechnet}}
+  <p class="dc20bs-hinweis"><i class="fa-solid fa-spinner fa-spin"></i> {{localize "DC20BS.Rechnet"}}</p>
+  {{/if}}
+
+  {{#if ergebnis}}
+  <div class="dc20bs-kopf">
+    <div class="dc20bs-wert dc20bs-einstufung"><span>{{localize "DC20BS.Kopf.Einstufung"}}</span><strong>{{einstufung}}</strong></div>
+    <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.Sieg"}}</span><strong>{{sieg}}</strong></div>
+    <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.Runden"}}</span><strong>{{runden}}</strong><span>{{rundenSpanne}}</span></div>
+    <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.DeathsDoor"}}</span><strong>{{dd}}</strong></div>
+    <div class="dc20bs-wert"><span>{{localize "DC20BS.Kopf.Tot"}}</span><strong>{{tot}}</strong></div>
+  </div>
+  {{#if vergleich}}<p class="dc20bs-vergleich"><i class="fa-solid fa-scale-balanced"></i> {{vergleich}}</p>{{/if}}
+
+  <h3>{{localize "DC20BS.Verlauf"}}</h3>
+  <div class="dc20bs-legende"><span class="gruppe">{{localize "DC20BS.Gruppe"}}</span><span class="gegner">{{localize "DC20BS.Gegner"}}</span><span>{{localize "DC20BS.Band"}}</span></div>
+  {{{diagramm}}}
+
+  <h3>{{localize "DC20BS.Gruppe"}}</h3>
+  <table class="dc20bs-tabelle">
+    <thead><tr><th>{{localize "DC20BS.Spalte.Name"}}</th><th>AP</th><th>TP</th><th>RK</th><th>{{localize "DC20BS.Spalte.Angriff"}}</th><th>{{localize "DC20BS.Spalte.Frei"}}</th><th>{{localize "DC20BS.Spalte.Schaden"}}</th><th>{{localize "DC20BS.Spalte.DeathsDoor"}}</th><th>{{localize "DC20BS.Spalte.Tot"}}</th></tr></thead>
+    <tbody>
+      {{#each gruppe}}
+      <tr title="{{angriffe}}"><td>{{name}}</td><td>{{ap}}</td><td>{{tp}}</td><td>{{rk}}</td><td>{{angriff}}</td><td>{{frei}}</td><td>{{schadenJeRunde}}</td><td>{{dd}}</td><td>{{tot}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h3>{{localize "DC20BS.Gegner"}}</h3>
+  <table class="dc20bs-tabelle">
+    <thead><tr><th>{{localize "DC20BS.Spalte.Name"}}</th><th>AP</th><th>TP</th><th>RK</th><th>{{localize "DC20BS.Spalte.Angriff"}}</th><th>{{localize "DC20BS.Spalte.Frei"}}</th><th>{{localize "DC20BS.Spalte.Schaden"}}</th><th>{{localize "DC20BS.Spalte.TpEnde"}}</th><th>{{localize "DC20BS.Spalte.Tot"}}</th></tr></thead>
+    <tbody>
+      {{#each gegner}}
+      <tr title="{{angriffe}}"><td>{{name}}{{#if deathsDoor}} <i class="fa-solid fa-heart-pulse"></i>{{/if}}</td><td>{{ap}}</td><td>{{tp}}</td><td>{{rk}}</td><td>{{angriff}}</td><td>{{frei}}</td><td>{{schadenJeRunde}}</td><td>{{tpEnde}}</td><td>{{tot}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+  <p class="dc20bs-hinweis">{{localize "DC20BS.StellschraubenGegner"}}: {{stellschrauben}} · {{laeufe}} {{localize "DC20BS.Laeufe"}}</p>
+  {{/if}}
+
+  <h3>{{localize "DC20BS.StellschraubenGegner"}}</h3>
+  <div class="dc20bs-regler">
+    <label data-tooltip="{{localize "DC20BS.TpFaktorHinweis"}}">{{localize "DC20BS.TpFaktor"}} <select name="tpFaktor">{{selectOptions faktoren selected=tpFaktorText}}</select></label>
+    <label data-tooltip="{{localize "DC20BS.SchadenHinweis"}}">{{localize "DC20BS.SchadenWuerfel"}} <select name="schadenWuerfel">{{selectOptions wuerfelStufen selected=schadenWuerfelText}}</select></label>
+    <label data-tooltip="{{localize "DC20BS.AngriffHinweis"}}">{{localize "DC20BS.AngriffBonus"}} <select name="angriffBonus">{{selectOptions bonusStufen selected=angriffBonusText}}</select></label>
+    <label data-tooltip="{{localize "DC20BS.RkHinweis"}}">{{localize "DC20BS.Rk"}} <select name="rkBonus">{{selectOptions rkStufen selected=rkBonusText}}</select></label>
+  </div>
+  <div class="dc20bs-regler">
+    <button type="button" data-action="neu"><i class="fa-solid fa-rotate"></i> {{localize "DC20BS.Berechnen"}}</button>
+    <button type="button" data-action="anwenden" data-tooltip="{{localize "DC20BS.AnwendenHinweis"}}"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "DC20BS.Anwenden"}}</button>
+  </div>
+
+  {{#if uebersprungen.length}}
+  <details class="dc20bs-uebersprungen"><summary>{{localize "DC20BS.Uebersprungen"}} ({{uebersprungen.length}})</summary>
+    <ul>{{#each uebersprungen}}<li>{{name}}: {{grund}}</li>{{/each}}</ul>
+  </details>
+  {{/if}}
+
+  {{#if beispiel.length}}
+  <details class="dc20bs-beispiel"><summary>{{localize "DC20BS.Beispiel"}}</summary>
+    <ol>{{#each beispiel}}<li>{{this}}</li>{{/each}}</ol>
+  </details>
+  {{/if}}
+</section>

@@ -1,0 +1,105 @@
+{
+  "DC20BS": {
+    "Titel": "DC20 Battle Simulator",
+    "Berechnen": "Simulate",
+    "BerechnenHinweis": "Simulate this combat with the current combatants and AP",
+    "Rechnet": "Simulating …",
+    "ZweiSeiten": "The simulation needs at least one party member and one hostile enemy.",
+    "DeathsDoorAn": "Death's Door on: this NPC does not die at 0 HP",
+    "DeathsDoorAus": "Death's Door off: this NPC dies at 0 HP",
+    "Kopf": {
+      "Einstufung": "Rating",
+      "Sieg": "Party wins",
+      "Runden": "Duration",
+      "DeathsDoor": "At least one PC at Death's Door",
+      "Tot": "At least one PC dead"
+    },
+    "Einstufung": {
+      "leicht": "easy",
+      "mittel": "medium",
+      "schwer": "hard",
+      "toedlich": "deadly"
+    },
+    "Verlauf": "HP per side and round",
+    "Gruppe": "Party",
+    "Gegner": "Enemies",
+    "Band": "Area: 10th to 90th percentile",
+    "Spalte": {
+      "Name": "Name",
+      "Frei": "Attacks without penalty",
+      "Schaden": "Damage/round",
+      "DeathsDoor": "Death's Door",
+      "Tot": "dead",
+      "TpEnde": "HP at end",
+      "Angriff": "Attack"
+    },
+    "TpBasis": "Enemy HP multiplied by",
+    "Laeufe": "runs",
+    "TpFaktor": "Monster HP",
+    "Uebersprungen": "Not included",
+    "Beispiel": "Sample combat",
+    "Ereignis": {
+      "deathSave": "Death save",
+      "bewusstlos": "falls unconscious",
+      "stirbt": "dies",
+      "heilt": "heals",
+      "weichtAus": "dodges"
+    },
+    "Grad": {
+      "fumble": "fumble",
+      "miss": "miss",
+      "normal": "hit",
+      "heavy": "Heavy Hit",
+      "brutal": "Brutal Hit",
+      "critical": "Critical",
+      "schild": "blocked by Shield",
+      "rettungGelingt": "save succeeds",
+      "rettungMisslingt": "save fails"
+    },
+    "Einstellung": {
+      "Laeufe": {
+        "Name": "Runs per simulation",
+        "Hinweis": "More runs are more precise but take longer."
+      },
+      "Krit": {
+        "Name": "Critical hit in the simulation",
+        "Hinweis": "Option A (full plus half die) or option B (full die plus condition).",
+        "Maximal": "Option A: maximum damage",
+        "Taktisch": "Option B: tactical strike"
+      },
+      "Flaeche": {
+        "Name": "Targets per area spell",
+        "Hinweis": "How many enemies an area spell (Fireball etc.) hits at most in the simulation. Without a map this is an estimate."
+      }
+    },
+    "TpVerknuepft": "Warning: {namen} are linked to an actor. The change then applies to the actor itself, not only to this token.",
+    "SeiteHinweis": "Side: {seite} ({quelle}). Click to cycle: automatic → party → enemies.",
+    "Seite": {
+      "gruppe": "party",
+      "gegner": "enemies",
+      "neutral": "not taking part",
+      "gewaehlt": "chosen",
+      "automatisch": "automatic by disposition"
+    },
+    "RundenWert": "≈ {median} rounds",
+    "RundenSpanne": "usually {p10}–{p90}",
+    "Vergleich": "Unchanged: {einstufung}, win {sieg}, ≈ {median} rounds (usually {p10}–{p90})",
+    "StellschraubenGegner": "Enemy adjustments",
+    "Schaden": "damage",
+    "Angriff": "attack",
+    "Wuerfel": "die",
+    "WuerfelMehr": "dice",
+    "SchadenWuerfel": "Damage dice",
+    "AngriffBonus": "Attack bonus / DC",
+    "TpFaktorHinweis": "More HP makes the fight longer.",
+    "SchadenHinweis": "Extra damage dice per attack (size of the largest die). More dangerous, shorter fight.",
+    "AngriffHinweis": "Raises enemy attack bonus and save DC. More hits without making the fight longer.",
+    "Fehler": "Calculation failed: {fehler}",
+    "Anwenden": "Apply to enemies",
+    "AnwendenHinweis": "Applies HP, damage dice and attack bonus / DC to the enemies in this combat, always from the original values; ×1 / ±0 / ±0 restores the original.",
+    "AnwendenFrage": "Apply to {anzahl} enemies: {werte}? Values are computed from the original; ×1 / ±0 / ±0 restores it.",
+    "Angewendet": "Applied to {anzahl} enemies: {werte}.",
+    "Rk": "AC",
+    "RkHinweis": "Raises enemy armor class. The party hits less often: harder and somewhat longer fights."
+  }
+}

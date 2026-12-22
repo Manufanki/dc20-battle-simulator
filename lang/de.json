@@ -1,0 +1,105 @@
+{
+  "DC20BS": {
+    "Titel": "DC20-Kampfsimulator",
+    "Berechnen": "Berechnen",
+    "BerechnenHinweis": "Kampf mit den aktuellen Teilnehmern und AP simulieren",
+    "Rechnet": "Rechne …",
+    "ZweiSeiten": "Für die Simulation braucht es mindestens eine Kreatur der Gruppe und einen feindlichen Gegner.",
+    "DeathsDoorAn": "Death's Door an: dieser NSC stirbt nicht bei 0 TP",
+    "DeathsDoorAus": "Death's Door aus: dieser NSC stirbt bei 0 TP",
+    "Kopf": {
+      "Einstufung": "Einstufung",
+      "Sieg": "Sieg der Gruppe",
+      "Runden": "Dauer",
+      "DeathsDoor": "Mind. ein SC in Death's Door",
+      "Tot": "Mind. ein SC tot"
+    },
+    "Einstufung": {
+      "leicht": "leicht",
+      "mittel": "mittel",
+      "schwer": "schwer",
+      "toedlich": "tödlich"
+    },
+    "Verlauf": "TP je Seite und Runde",
+    "Gruppe": "Gruppe",
+    "Gegner": "Gegner",
+    "Band": "Fläche: 10. bis 90. Perzentil",
+    "Spalte": {
+      "Name": "Name",
+      "Frei": "Angriffe ohne Penalty",
+      "Schaden": "Schaden/Runde",
+      "DeathsDoor": "Death's Door",
+      "Tot": "tot",
+      "TpEnde": "TP am Ende",
+      "Angriff": "Angriff"
+    },
+    "TpBasis": "TP der Gegner mit Faktor",
+    "Laeufe": "Durchläufe",
+    "TpFaktor": "Monster-TP",
+    "Uebersprungen": "Nicht berücksichtigt",
+    "Beispiel": "Beispielkampf",
+    "Ereignis": {
+      "deathSave": "Death Save",
+      "bewusstlos": "wird bewusstlos",
+      "stirbt": "stirbt",
+      "heilt": "heilt",
+      "weichtAus": "weicht aus"
+    },
+    "Grad": {
+      "fumble": "Patzer",
+      "miss": "verfehlt",
+      "normal": "Treffer",
+      "heavy": "Heavy Hit",
+      "brutal": "Brutal Hit",
+      "critical": "Kritisch",
+      "schild": "abgewehrt mit Schild",
+      "rettungGelingt": "Rettungswurf gelingt",
+      "rettungMisslingt": "Rettungswurf misslingt"
+    },
+    "Einstellung": {
+      "Laeufe": {
+        "Name": "Durchläufe je Berechnung",
+        "Hinweis": "Mehr Durchläufe sind genauer, brauchen aber länger."
+      },
+      "Krit": {
+        "Name": "Kritischer Treffer in der Simulation",
+        "Hinweis": "Option A (voller und halber Würfel) oder Option B (voller Würfel und Zustand).",
+        "Maximal": "Option A: Maximaler Schaden",
+        "Taktisch": "Option B: Taktischer Schlag"
+      },
+      "Flaeche": {
+        "Name": "Ziele je Flächenzauber",
+        "Hinweis": "Wie viele Gegner ein Flächenzauber (Feuerball usw.) in der Simulation höchstens trifft. Ohne Karte ist das eine Schätzung."
+      }
+    },
+    "TpVerknuepft": "Achtung: {namen} sind mit einem Akteur verknüpft. Die Änderungen gelten dann für den Akteur selbst, nicht nur für diesen Token.",
+    "SeiteHinweis": "Seite: {seite} ({quelle}). Klicken wechselt: automatisch → Gruppe → Gegner.",
+    "Seite": {
+      "gruppe": "Gruppe",
+      "gegner": "Gegner",
+      "neutral": "nimmt nicht teil",
+      "gewaehlt": "gewählt",
+      "automatisch": "automatisch nach Disposition"
+    },
+    "RundenWert": "≈ {median} Runden",
+    "RundenSpanne": "meist {p10}–{p90}",
+    "Vergleich": "Ohne Anpassung: {einstufung}, Sieg {sieg}, ≈ {median} Runden (meist {p10}–{p90})",
+    "StellschraubenGegner": "Stellschrauben der Gegner",
+    "Schaden": "Schaden",
+    "Angriff": "Angriff",
+    "Wuerfel": "Würfel",
+    "WuerfelMehr": "Würfel",
+    "SchadenWuerfel": "Schadenswürfel",
+    "AngriffBonus": "Angriffsbonus / SG",
+    "TpFaktorHinweis": "Mehr TP machen den Kampf zäher und länger.",
+    "SchadenHinweis": "Zusätzliche Schadenswürfel je Angriff (Größe des größten Würfels, z. B. 1W8 → 2W8). Macht den Kampf gefährlicher, aber kürzer.",
+    "AngriffHinweis": "Erhöht Trefferbonus und Rettungswurf-SG der Gegner. Mehr Treffer und mehr Heavy/Brutal Hits, ohne den Kampf zu verlängern.",
+    "Fehler": "Die Berechnung ist fehlgeschlagen: {fehler}",
+    "Anwenden": "Auf Gegner anwenden",
+    "AnwendenHinweis": "Überträgt TP, Schadenswürfel und Angriffsbonus / SG auf die Gegner in diesem Kampf. Gerechnet wird immer vom Original aus; TP ×1, Würfel ±0 und Bonus ±0 stellen das Original wieder her.",
+    "AnwendenFrage": "Auf {anzahl} Gegner anwenden: {werte}? Gerechnet wird vom Original aus, mit ×1 / ±0 / ±0 stellst du es wieder her.",
+    "Angewendet": "Auf {anzahl} Gegner angewendet: {werte}.",
+    "Rk": "RK",
+    "RkHinweis": "Erhöht die Rüstungsklasse der Gegner. Die Gruppe trifft seltener: der Kampf wird schwerer und etwas länger."
+  }
+}
