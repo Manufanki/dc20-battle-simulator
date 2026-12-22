@@ -46,3 +46,19 @@ test("Planer: Kosten 0 oder ungültig führen nicht zur Endlosschleife", async (
   }
   assert.ok(planeZug({ optionen, ap: Infinity, ac: 13 }).schritte.length <= 12);
 });
+
+test("Aktuelle TP: 0 TP startet in Death's Door, temporäre TP puffern", async () => {
+  const { trefferpunkte } = await import("../scripts/adapter/dnd5e.js");
+  const akteur = hp => ({ system: { attributes: { hp } }, getFlag: () => undefined });
+  assert.deepEqual(trefferpunkte(akteur({ value: 0, max: 40 })), { tp: 40, tpStart: 0 });
+  assert.deepEqual(trefferpunkte(akteur({ value: 10, max: 40, temp: 5, effectiveMax: 45 })), { tp: 45, tpStart: 10, tpTemp: 5 });
+  const held = (tpStart, extra = {}) => ({ id: "h", name: "Held", seite: "gruppe", tp: 40, tpStart, rk: 15, deathsDoor: true,
+    angriffe: [{ name: "S", bonus: 5, wuerfelMax: 8, flach: 3, seiten: 8 }], ...extra });
+  const ork = { id: "o", name: "Ork", seite: "gegner", tp: 30, rk: 13, angriffe: [{ name: "A", bonus: 5, wuerfelMax: 12, flach: 3, seiten: 12 }] };
+  const e0 = werteAus([held(0), ork], { laeufe: 300, seed: 2 });
+  assert.equal(e0.verlauf[0].kaempfer[0].tp, 0);
+  assert.ok(e0.verlauf[0].kaempfer[0].deathsDoor > 0.99, "startet in Death's Door");
+  const ohne = werteAus([held(10), ork], { laeufe: 1500, seed: 2 });
+  const mitTemp = werteAus([held(10, { tpTemp: 15 }), ork], { laeufe: 1500, seed: 2 });
+  assert.ok(mitTemp.siegGruppe > ohne.siegGruppe, "temporäre TP helfen");
+});

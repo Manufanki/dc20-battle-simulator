@@ -39,7 +39,8 @@ Arbeitet zusammen mit:
    ändert sich der Akteur selbst. Die Simulation rechnet immer vom Original aus, die Stellschrauben wirken also nie
    doppelt. Öffnest du das Fenster neu, stehen die Regler auf dem zuletzt angewendeten Stand.
 
-Gelesen werden TP (Maximum und aktuell), RK, Initiative, Rettungswürfe, Zauberplätze, Waffen-Angriffe,
+Gelesen werden TP (aktuell, Maximum samt temporärem Maximum, temporäre TP als Puffer; 0 TP = Start in Death's Door,
+Gegner ohne Death's Door mit 0 TP nehmen nicht teil), RK, Initiative, Rettungswürfe, Zauberplätze, Waffen-Angriffe,
 Zaubertricks und Zauber (Angriff oder Rettungswurf, Fläche), Heilzauber und Heiltränke, *Schild*,
 Mehrfachangriff aus dem Text („two attacks“, „zwei Angriffe“) und Zusätzlicher Angriff. Gerechnet wird in einem Web Worker.
 

@@ -2,7 +2,7 @@
   "id": "dc20-battle-simulator",
   "title": "DC20 Battle Simulator",
   "description": "Simuliert eine Begegnung aus dem Kampf-Tab nach DC20-Hausregeln (AP, Multiple Check Penalty, Treffergrade, statischer Schaden, Death's Door) und zeigt Runde für Runde, wie der Kampf verläuft.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "url": "https://github.com/Manufanki/dc20-battle-simulator",
   "compatibility": {
     "minimum": "13",

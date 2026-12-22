@@ -247,7 +247,10 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
     };
     const kaempfer = this.profile.map((p, i) => {
       const gegner = p.seite === "gegner";
-      const tp = gegner ? Math.max(1, Math.round(p.tp * mit.tp)) : p.tp;
+      const faktor = gegner ? mit.tp : 1;
+      const tpMax = Math.max(1, Math.round(p.tp * faktor));
+      const start = Math.max(0, Math.min(p.tpStart ?? p.tp, p.tp));
+      const tpJetzt = start > 0 ? Math.max(1, Math.round(start * faktor)) : 0;
       const rk = gegner ? p.rk + mit.rk : p.rk;
       const bonus = bestBonus(p);
       const bonusWirksam = bonus === null ? null : bonus + (gegner ? mit.angriff : 0);
@@ -256,7 +259,8 @@ export class ErgebnisFenster extends HandlebarsApplicationMixin(ApplicationV2) {
       bild: p.bild,
       seite: p.seite,
       ap: p.apMax,
-      tp: mitOriginal(tp, p.tp),
+      // aktuelle/maximale TP, bei geänderten Gegnern das Original in Klammern
+      tp: tpMax === p.tp ? `${tpJetzt}/${tpMax}` : `${tpJetzt}/${tpMax} (${start}/${p.tp})`,
       rk: mitOriginal(rk, p.rk),
       angriff: bonusWirksam === null ? "–" : (bonusWirksam === bonus ? plus(bonus) : `${plus(bonusWirksam)} (${plus(bonus)})`),
       frei: p.freieAngriffe,

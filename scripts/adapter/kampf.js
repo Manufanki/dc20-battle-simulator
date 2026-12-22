@@ -70,6 +70,7 @@ export function begegnungAusKampf(combat) {
     const profil = profilAusAkteur(c.actor, { id: c.id, seite, apMax: apMaxFuer(c), deathsDoor: hatDeathsDoor(c.actor),
       flaechenZiele: einstellung("dc20-battle-simulator", "flaechenZiele", 2) });
     profil.name = c.name || profil.name;
+    if (profil.tpStart === 0 && !profil.deathsDoor) { uebersprungen.push({ name: profil.name, grund: "0 TP" }); continue; }
     profil.initiativen = 1 + (weitere.get(c.id) ?? 0);
     if (!profil.angriffe.length && !profil.zaubertricks.length && !profil.zauber.length && !profil.heilung.length) uebersprungen.push({ name: profil.name, grund: "keine Angriffe erkannt (nimmt nur Schaden)" });
     profile.push(profil);

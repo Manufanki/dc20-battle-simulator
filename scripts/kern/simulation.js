@@ -14,7 +14,8 @@ import { AP_ABZUG, TODES_ERSCHOEPFUNG, deathSave, erschoepfungDurchTreffer } fro
  * @property {string} name
  * @property {"gruppe"|"gegner"} seite
  * @property {number} tp            Trefferpunkte (Maximum)
- * @property {number} [tpStart]     aktuelle TP zu Beginn (Standard: Maximum)
+ * @property {number} [tpStart]     aktuelle TP zu Beginn (Standard: Maximum); 0 = startet in Death's Door bzw. außer Gefecht
+ * @property {number} [tpTemp]      temporäre TP zu Beginn (werden zuerst abgezogen, Heilung stellt sie nicht her)
  * @property {number} rk            Rüstungsklasse
  * @property {number} [ini=0]       Initiativebonus
  * @property {number} [apMax=4]     AP je Zug (aus dc20-action-points)
@@ -91,7 +92,10 @@ function erzeugeKaempfer(profil, optionen) {
   const bonus = gegner ? optionen.angriffBonusGegner ?? 0 : 0;
   const rk = profil.rk + (gegner ? optionen.rkBonusGegner ?? 0 : 0);
   const tpMax = Math.max(1, Math.round(profil.tp * faktor));
-  const start = Math.min(profil.tpStart ?? profil.tp, profil.tp);
+  // Aktuelle TP zu Beginn (aus Foundry). Bei 0 TP startet die Kreatur in Death's Door oder ist schon außer Gefecht.
+  const start = Math.max(0, Math.min(profil.tpStart ?? profil.tp, profil.tp));
+  const tp = start > 0 ? Math.max(1, Math.round(start * faktor)) : 0;
+  const zustand = tp > 0 ? "aktiv" : profil.deathsDoor ? "deathsDoor" : "tot";
   return {
     profil,
     angriffe: angriffsOptionen(profil).map(o => verstaerke(o, wuerfel, bonus)),
@@ -99,15 +103,16 @@ function erzeugeKaempfer(profil, optionen) {
     plaetze: { ...(profil.plaetze ?? {}) },
     tpMax,
     rk,
-    tp: Math.max(1, Math.round(start * faktor)),
+    tp,
+    temp: Math.max(0, profil.tpTemp ?? 0),
     erschoepfung: 0,
-    zustand: "aktiv", // aktiv | deathsDoor | bewusstlos | tot
+    zustand, // aktiv | deathsDoor | bewusstlos | tot
     geliehen: 0,
     schaden: 0,
     geheilt: 0,
     schildAktiv: false,
     ausweichen: false,
-    warInDeathsDoor: false
+    warInDeathsDoor: zustand === "deathsDoor"
   };
 }
 
@@ -140,6 +145,11 @@ function nimmTreffer(ziel, grad, schaden) {
   if (ziel.zustand === "deathsDoor" || ziel.zustand === "bewusstlos") {
     erschoepfe(ziel, erschoepfungDurchTreffer(grad));
     return;
+  }
+  if (ziel.temp > 0) {
+    const puffer = Math.min(ziel.temp, schaden);
+    ziel.temp -= puffer;
+    schaden -= puffer;
   }
   ziel.tp -= schaden;
   if (ziel.tp > 0) return;

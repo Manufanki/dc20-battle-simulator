@@ -167,11 +167,15 @@ export function profilAusAkteur(actor, rahmen) {
  */
 export function trefferpunkte(actor) {
   const hp = actor.system?.attributes?.hp ?? {};
-  const max = Number(hp.max) || 1;
+  const max = Number(hp.effectiveMax ?? hp.max) || Number(hp.max) || 1; // mit temporärem Maximum
   const wert = Number.isFinite(Number(hp.value)) ? Number(hp.value) : max;
+  const temp = Math.max(0, Number(hp.temp) || 0);
   const original = actor.getFlag?.(MODULE_ID, "tpOriginal");
-  if (!original?.max) return { tp: max, tpStart: Math.max(0, wert) || max };
-  return { tp: original.max, tpStart: Math.max(1, Math.round((wert / max) * original.max)) };
+  const ergebnis = !original?.max
+    ? { tp: max, tpStart: Math.min(max, Math.max(0, wert)) }
+    : { tp: original.max, tpStart: Math.max(0, Math.round((wert / max) * original.max)) };
+  if (temp) ergebnis.tpTemp = temp;
+  return ergebnis;
 }
 
 /** Death's Door für NSCs nur mit Markierung (Manuel, 2026-12-21). Spielercharaktere immer. */
